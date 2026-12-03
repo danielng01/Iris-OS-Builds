@@ -21,7 +21,10 @@ https://ollama.com/download
 Нов скрипт за bitllama под Windows. Тества Ollama с двоен клик
 
 Download and double click
+
 https://raw.githubusercontent.com/danielng01/Iris-OS-Builds/refs/heads/master/apps/bitllama/help_scripts/test_ollama.bat
+
+[![Download](https://img.shields.io/badge/Download-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://raw.githubusercontent.com/danielng01/Iris-OS-Builds/refs/heads/master/apps/bitllama/help_scripts/test_ollama.bat)
 
 Or run in PowerShell or cmd.exe
 ```
