@@ -27,7 +27,7 @@ yarn-error.log*
 
 # Build output
 dist/
-build/
+#build/
 coverage/
 
 # Cache
