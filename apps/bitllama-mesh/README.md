@@ -5,6 +5,8 @@
 
 A decentralized GPU network for distributed AI inference and computing.
 
+![](image.png)
+
 [Website](https://bitllama.app) · [Source Code](https://github.com/danielng01/Iris-OS-Builds/tree/master/apps/bitllama)
 
 ## Overview
