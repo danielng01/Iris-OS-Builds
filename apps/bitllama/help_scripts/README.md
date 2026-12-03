@@ -1,9 +1,27 @@
-Download and run or
+## Install Ollama 
 
-```
-curl.exe -L "https://raw.githubusercontent.com/danielng01/Iris-OS-Builds/refs/heads/master/apps/bitllama/help_scripts/install_ollama.bat" -o "%TEMP%\install_ollama.bat" && call "%TEMP%\install_ollama.bat"
-```
+Нов скрипт за bitllama под Windows. Инсталира Ollama с двоен клик
 
+Download and double click
+https://raw.githubusercontent.com/danielng01/Iris-OS-Builds/refs/heads/master/apps/bitllama/help_scripts/install_ollama.bat
+
+Or run in PowerShell or cmd.exe
 ```
-curl.exe -L "https://raw.githubusercontent.com/danielng01/Iris-OS-Builds/refs/heads/master/apps/bitllama/help_scripts/uninstall_ollama.bat" -o "%TEMP%\uninstall_ollama.bat" && call "%TEMP%\uninstall_ollama.bat"
+cmd.exe /c "cd /d %TEMP% && curl.exe -fL https://raw.githubusercontent.com/danielng01/Iris-OS-Builds/refs/heads/master/apps/bitllama/help_scripts/install_ollama.bat -o install_ollama.bat && call install_ollama.bat"
 ```
+Алтернативна инсталация през официалния сайт
+https://ollama.com/download
+
+## Test Ollama
+
+Нов скрипт за bitllama под Windows. Тества Ollama с двоен клик
+
+Download and double click
+https://raw.githubusercontent.com/danielng01/Iris-OS-Builds/refs/heads/master/apps/bitllama/help_scripts/test_ollama.bat
+
+Or run in PowerShell or cmd.exe
+```
+cmd.exe /c "cd /d %TEMP% && curl.exe -fL https://raw.githubusercontent.com/danielng01/Iris-OS-Builds/refs/heads/master/apps/bitllama/help_scripts/test_ollama.bat -o test_ollama.bat && call test_ollama.bat"
+```
+Алтернативна инсталация през официалния сайт
+https://ollama.com/download
