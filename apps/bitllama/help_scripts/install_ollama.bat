@@ -21,8 +21,13 @@ if errorlevel 1 (
 
 echo [INFO] Updating PATH...
 
-setx PATH "%LOCALAPPDATA%\Programs\Ollama;%PATH%"
-set "PATH=%LOCALAPPDATA%\Programs\Ollama;%PATH%"
+set "OLLAMA_DIR=%LOCALAPPDATA%\Programs\Ollama"
+
+set "PATH=%OLLAMA_DIR%;%PATH%"
+
+powershell -NoProfile -Command "$dir = Join-Path $env:LOCALAPPDATA 'Programs\Ollama'; $p = [Environment]::GetEnvironmentVariable('Path', 'User'); if (($p -split ';') -notcontains $dir) { [Environment]::SetEnvironmentVariable('Path', ($p.TrimEnd(';') + ';' + $dir).TrimStart(';'), 'User') }"
+
+echo [OK] PATH updated.
 
 where ollama >nul 2>&1
 if errorlevel 1 (
