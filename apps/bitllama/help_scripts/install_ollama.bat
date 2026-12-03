@@ -33,6 +33,11 @@ if errorlevel 1 (
 
 :installed
 
+echo [INFO] Starting Ollama server...
+
+start "" /MIN ollama serve
+timeout /t 5 /nobreak >nul
+
 echo [OK] Ollama is installed.
 ollama --version
 
