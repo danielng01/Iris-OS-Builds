@@ -1,0 +1,39 @@
+@echo off
+title Ollama Installer
+
+where ollama >nul 2>&1
+if not errorlevel 1 goto installed
+
+if exist "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" goto update_path
+
+echo [INFO] Ollama is not installed.
+echo [INFO] Installing Ollama...
+
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://ollama.com/install.ps1 | iex"
+
+if errorlevel 1 (
+    echo [ERROR] Ollama installation failed.
+    pause
+    exit /b 1
+)
+
+:update_path
+
+echo [INFO] Updating PATH...
+
+setx PATH "%LOCALAPPDATA%\Programs\Ollama;%PATH%"
+set "PATH=%LOCALAPPDATA%\Programs\Ollama;%PATH%"
+
+where ollama >nul 2>&1
+if errorlevel 1 (
+    echo [ERROR] Ollama executable not found.
+    pause
+    exit /b 1
+)
+
+:installed
+
+echo [OK] Ollama is installed.
+ollama --version
+
+pause
