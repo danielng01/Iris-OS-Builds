@@ -1,5 +1,7 @@
 ## Install Ollama 
 
+![](img/install-ollama.png)
+
 Нов скрипт за bitllama под Windows. Инсталира Ollama с двоен клик
 
 Download and double click
@@ -13,6 +15,8 @@ cmd.exe /c "cd /d %TEMP% && curl.exe -fL https://raw.githubusercontent.com/danie
 https://ollama.com/download
 
 ## Test Ollama
+
+![](img/test-ollama.png)
 
 Нов скрипт за bitllama под Windows. Тества Ollama с двоен клик
 
