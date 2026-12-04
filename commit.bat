@@ -58,44 +58,6 @@ CALL :UNDERLINED_SECTION_ECHO "--- Push all changes from this repository to Gith
 CALL :NEW_LINE_ECHO
 
 REM ////////////////////////////////////////////////////////
-SETLOCAL
-CALL :NEXT_COMMAND_ACTION_ECHO "Changing current directory to custom-code/externals/iris-php-utils"
-cd custom-code/externals/iris-php-utils
-
-CALL :BOLD_ECHO " - Pushing all changes from this directory to Github"
-git add --all
-git commit -m "%commit_message%"
-git push origin HEAD:master
-
-ENDLOCAL
-
-REM ////////////////////////////////////////////////////////
-SETLOCAL
-CALL :NEXT_COMMAND_ACTION_ECHO "Changing current directory to custom-code/database"
-cd custom-code/database
-
-CALL :BOLD_ECHO " - Pushing all changes from this directory to Github"
-CALL :BOLD_ECHO_AND_RUN "    git add --all"
-echo [1m      git commit -m "%commit_message%"[0m  
-git commit -m "%commit_message%"
-CALL :BOLD_ECHO_AND_RUN "    git push origin HEAD:master"
-
-ENDLOCAL
-
-REM ////////////////////////////////////////////////////////
-SETLOCAL
-CALL :NEXT_COMMAND_ACTION_ECHO "Changing current directory to custom-code/iris-defines"
-cd custom-code/iris-defines
-
-CALL :BOLD_ECHO " - Pushing all changes from this directory to Github"
-CALL :BOLD_ECHO_AND_RUN "    git add --all"
-echo [1m      git commit -m "%commit_message%"[0m  
-git commit -m "%commit_message%"
-CALL :BOLD_ECHO_AND_RUN "    git push origin HEAD:master"
-
-ENDLOCAL
-
-REM ////////////////////////////////////////////////////////
 
 CALL :NEXT_COMMAND_ACTION_ECHO "Changing current directory to %current_dir_name%"
 CALL :BOLD_ECHO " - Pushing all changes from this directory to Github"
