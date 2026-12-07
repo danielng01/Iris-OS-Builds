@@ -1,0 +1,21 @@
+# Ignore everything
+*
+
+# Allow directories for recursive PHP tracking
+!*/
+
+# Track only PHP files
+!*.php
+
+# Track this .gitignore
+!.gitignore
+
+# Never track storage, even if it contains PHP files
+/storage/
+/uploads/
+/backups/
+/cache/
+/data/
+/media/
+/temp/
+/tmp/
