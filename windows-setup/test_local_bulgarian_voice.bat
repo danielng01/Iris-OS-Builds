@@ -1,0 +1,7 @@
+@echo off
+chcp 65001 >nul
+title Microsoft Ivan - Offline TTS
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName System.Runtime.WindowsRuntime; $null = [Windows.Media.SpeechSynthesis.SpeechSynthesizer,Windows.Media.SpeechSynthesis,ContentType=WindowsRuntime]; $null = [Windows.Media.SpeechSynthesis.SpeechSynthesisStream,Windows.Media.SpeechSynthesis,ContentType=WindowsRuntime]; $s = New-Object Windows.Media.SpeechSynthesis.SpeechSynthesizer; $found = $false; foreach ($v in [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices) { Write-Host $v.DisplayName $v.Language; if ($v.Language -eq 'bg-BG') { $s.Voice = $v; $found = $true } }; if (-not $found) { throw 'Bulgarian voice not found' }; foreach ($m in [System.WindowsRuntimeSystemExtensions].GetMethods()) { if ($m.Name -eq 'AsTask' -and $m.IsGenericMethodDefinition -and $m.GetGenericArguments().Count -eq 1 -and $m.GetParameters().Count -eq 1) { $asTask = $m; break } }; Write-Host 'Selected voice:' $s.Voice.DisplayName; $op = $s.SynthesizeTextToStreamAsync('Здравейте! Аз съм Иван. Това е тест на локалния български глас.'); $task = $asTask.MakeGenericMethod([Windows.Media.SpeechSynthesis.SpeechSynthesisStream]).Invoke($null,@($op)); $task.Wait(); $stream = $task.Result; $inputStream = [System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($stream); $player = New-Object System.Media.SoundPlayer; $player.Stream = $inputStream; $player.PlaySync(); $player.Dispose(); $inputStream.Dispose(); $s.Dispose(); Write-Host 'SUCCESS'"
+
+pause
