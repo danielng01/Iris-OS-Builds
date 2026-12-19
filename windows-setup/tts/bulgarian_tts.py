@@ -6,6 +6,11 @@ import threading
 import tempfile
 import ctypes
 import os
+import re
+import io
+import shutil
+import hashlib
+from collections import deque
 
 VOICES = {
     "Kalina (Female)": "bg-BG-KalinaNeural",
@@ -24,6 +29,11 @@ volume = tk.IntVar(value=0)
 status = tk.StringVar(value="Ready")
 
 busy = False
+cache_path = None
+cache_key = None
+play_queue = deque()
+streaming = False
+stream_done = False
 temp_path = None
 cancel_event = threading.Event()
 
@@ -61,9 +71,58 @@ def stop_audio():
     temp_path = None
 
 
+def clear_queue():
+    while play_queue:
+        remove_file(play_queue.popleft())
+
+
+def enqueue_audio(path):
+    if cancel_event.is_set():
+        remove_file(path)
+        return
+    play_queue.append(path)
+    pump_audio()
+
+
+def pump_audio():
+    global temp_path, streaming
+    if not streaming or cancel_event.is_set() or temp_path:
+        return
+    if play_queue:
+        temp_path = play_queue.popleft()
+        try:
+            mci_command(f'open "{temp_path}" type mpegvideo alias ttsaudio')
+            mci_command("play ttsaudio")
+        except Exception as e:
+            stop_audio()
+            clear_queue()
+            cancel_event.set()
+            status.set("Playback error")
+            messagebox.showerror("Error", str(e))
+    elif stream_done:
+        streaming = False
+        set_busy(False)
+        status.set("Playback finished")
+
+
+def finish_stream():
+    global stream_done
+    stream_done = True
+    if cancel_event.is_set():
+        set_busy(False)
+        status.set("Cancelled")
+    else:
+        pump_audio()
+
+
 def stop():
+    global streaming
+    streaming = False
+    clear_queue()
     cancel_event.set()
     stop_audio()
+    if stream_done:
+        set_busy(False)
     status.set("Stopping..." if busy else "Ready")
 
 
@@ -107,10 +166,10 @@ def set_busy(value):
     state = "disabled" if value else "normal"
 
     play_button.config(state=state)
-    save_button.config(state=state)
+    save_button.config(state="normal" if not value or cache_path else "disabled")
 
     if value:
-        progress.start(10)
+        progress.configure(mode="determinate", value=0, maximum=100)
     else:
         progress.stop()
 
@@ -149,6 +208,10 @@ def completed(path, playback):
 
 
 def failed(error, path):
+    global streaming
+    streaming = False
+    stop_audio()
+    clear_queue()
     set_busy(False)
     remove_file(path)
 
@@ -159,9 +222,39 @@ def failed(error, path):
         messagebox.showerror("Error", error)
 
 
+def split_text(content, target=100, minimum=50, maximum=150):
+    words = list(re.finditer(r"\S+", content))
+    parts = []
+    i = 0
+    while i < len(words):
+        remaining = len(words) - i
+        if remaining <= target:
+            end = len(words)
+        else:
+            upper = min(i + maximum, len(words))
+            candidates = [
+                j for j in range(i + minimum, upper + 1)
+                if re.search(r'\.[»”"’\')\]]*$', words[j - 1].group())
+            ]
+            if candidates:
+                end = min(candidates, key=lambda j: (abs(j - i - target), j))
+            else:
+                end = upper
+        parts.append(content[words[i].start():words[end - 1].end()])
+        i = end
+    return parts
+
+
+def remember_audio(path, key):
+    global cache_path, cache_key
+    remove_file(cache_path)
+    cache_path, cache_key = path, key
+    save_button.config(state="normal")
+    finish_stream()
+
+
 def generate(playback):
-    if busy:
-        return
+    global streaming, stream_done
 
     content = text.get("1.0", "end-1c").strip()
 
@@ -170,6 +263,23 @@ def generate(playback):
             "Warning",
             "Enter some text first."
         )
+        return
+
+    key = hashlib.sha256(repr((content, VOICES[voice.get()],
+                              rate.get(), pitch.get(), volume.get())).encode("utf-8")).hexdigest()
+    if not playback and cache_key == key and cache_path and os.path.isfile(cache_path):
+        destination = filedialog.asksaveasfilename(
+            defaultextension=".mp3", filetypes=[("MP3 Audio", "*.mp3")],
+            initialfile="speech.mp3")
+        if destination:
+            try:
+                shutil.copyfile(cache_path, destination)
+                messagebox.showinfo("Success", f"Saved from cache:\\n{destination}")
+            except OSError as e:
+                messagebox.showerror("Error", str(e))
+        return
+    if busy:
+        messagebox.showinfo("Please wait", "Audio is still being generated.")
         return
 
     stop_audio()
@@ -200,28 +310,70 @@ def generate(playback):
     selected_pitch = f"{pitch.get():+d}Hz"
     selected_volume = f"{volume.get():+d}%"
 
+    streaming = playback
+    stream_done = False
     set_busy(True)
     status.set("Connecting to Microsoft Neural TTS...")
 
     def worker():
         try:
             async def synthesize():
-                speech = edge_tts.Communicate(
-                    content,
-                    selected_voice,
-                    rate=selected_rate,
-                    pitch=selected_pitch,
-                    volume=selected_volume
-                )
+                parts = split_text(content)
+                total = len(parts)
+
+                async def fetch(part):
+                    speech = edge_tts.Communicate(
+                        part, selected_voice,
+                        rate=selected_rate, pitch=selected_pitch,
+                        volume=selected_volume
+                    )
+                    audio = io.BytesIO()
+                    async for chunk in speech.stream():
+                        if chunk["type"] == "audio":
+                            audio.write(chunk["data"])
+                    if not audio.tell():
+                        raise RuntimeError("No audio received.")
+                    return audio.getvalue()
+
+                async def cancellable(part):
+                    task = asyncio.create_task(fetch(part))
+                    try:
+                        while not task.done():
+                            if cancel_event.is_set():
+                                raise InterruptedError("Cancelled")
+                            await asyncio.wait({task}, timeout=0.2)
+                        return task.result()
+                    finally:
+                        if not task.done():
+                            task.cancel()
+                            await asyncio.gather(task, return_exceptions=True)
+
+                def report(done, message):
+                    root.after(0, progress.configure, {"value": done * 100 / total})
+                    root.after(0, status.set, message)
 
                 with open(path, "wb") as audio_file:
-                    async for chunk in speech.stream():
-
-                        if cancel_event.is_set():
-                            return
-
-                        if chunk["type"] == "audio":
-                            audio_file.write(chunk["data"])
+                    for index, part in enumerate(parts, 1):
+                        for attempt in range(1, 4):
+                            if cancel_event.is_set():
+                                return
+                            report(index - 1, f"Generating part {index}/{total} | Attempt {attempt}/3")
+                            try:
+                                data = await asyncio.wait_for(cancellable(part), timeout=120)
+                                break
+                            except Exception:
+                                if cancel_event.is_set():
+                                    return
+                                if attempt == 3:
+                                    raise
+                                await asyncio.sleep(attempt)
+                        audio_file.write(data)
+                        if playback:
+                            with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as part_file:
+                                part_file.write(data)
+                                part_path = part_file.name
+                            root.after(0, enqueue_audio, part_path)
+                        report(index, f"Completed {index}/{total} ({index * 100 // total}%)")
 
             asyncio.run(synthesize())
 
@@ -236,7 +388,7 @@ def generate(playback):
                 os.replace(path, destination)
                 root.after(0, saved, destination)
             else:
-                root.after(0, completed, path, True)
+                root.after(0, remember_audio, path, key)
 
         except Exception as e:
             root.after(0, failed, str(e), path)
@@ -281,9 +433,11 @@ def check_playback():
 
         if result == 0 and buffer.value == "stopped":
             stop_audio()
-            status.set("Playback finished")
+            if not streaming:
+                status.set("Playback finished")
 
-    root.after(500, check_playback)
+    pump_audio()
+    root.after(100, check_playback)
 
 
 # MAIN WINDOW LAYOUT
@@ -510,6 +664,31 @@ ttk.Label(
 
 # KEYBOARD SHORTCUTS
 
+def keyboard_shortcuts(event):
+    if event.keycode == 65:
+        text.tag_add(tk.SEL, "1.0", "end-1c")
+        text.mark_set(tk.INSERT, "end-1c")
+        text.see(tk.INSERT)
+        return "break"
+
+    action = {
+        67: "<<Copy>>",
+        86: "<<Paste>>",
+        88: "<<Cut>>",
+        90: "<<Undo>>",
+        89: "<<Redo>>"
+    }.get(event.keycode)
+
+    if action:
+        text.event_generate(action)
+        return "break"
+
+
+text.bind("<Control-KeyPress>", keyboard_shortcuts)
+text.focus_set()
+
+
+
 root.bind(
     "<Control-o>",
     lambda event: open_text()
@@ -533,12 +712,12 @@ root.bind(
 
 def close_app():
     if busy:
-        cancel_event.set()
-        status.set("Stopping...")
+        stop()
         root.after(200, close_app)
         return
 
     stop_audio()
+    remove_file(cache_path)
     root.destroy()
 
 
