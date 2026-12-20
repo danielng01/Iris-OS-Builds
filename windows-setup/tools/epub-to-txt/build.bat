@@ -1,0 +1,1 @@
+gcc epub-to-txt.c -o epub-to-txt.exe -mwindows -lshell32 -lcomdlg32 -lgdi32 -O2
