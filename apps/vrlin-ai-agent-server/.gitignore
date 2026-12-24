@@ -1,0 +1,45 @@
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Execution history
+history/
+
+# Generated files
+outputs/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Windows temporary files
+Thumbs.db
+Desktop.ini
+
+# PyInstaller
+/build/
+/dist/
+/server.spec
+*.pkg
+
+# Python
+/.venv/
+__pycache__/
+*.pyc
+
+# Generated files
+/outputs/
+/history/
+
+dist/
+server.exe
+server.pkg
