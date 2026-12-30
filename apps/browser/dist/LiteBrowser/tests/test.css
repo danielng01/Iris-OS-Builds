@@ -1,0 +1,4 @@
+body { max-width: 700px; margin: 40px auto; font: 18px 'Segoe UI'; color: #172945 }
+h1 { color: #2a56b8 }
+#result { padding: 18px; background: #d3f6e1; border-radius: 12px }
+#run { display: block; width: 196px; padding: 12px; margin-bottom: 15px; background: #173c90; color: white; }

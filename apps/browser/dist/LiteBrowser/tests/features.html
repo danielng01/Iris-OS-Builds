@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LiteBrowser Feature Test</title>
+<style>
+body { font-family: Arial, sans-serif; background: #eef2f6; color: #243047; margin: 24px; font-size: 16px; }
+h1 { color: #174b85; } h2 { font-size: 21px; border-bottom: 1px solid #ccd5df; padding-bottom: 8px; }
+section { display: block; background: white; border: 1px solid #ccd5df; padding: 18px; margin-bottom: 16px; border-radius: 8px; }
+button { background: #174b85; color: white; padding: 8px 14px; border: 1px solid #12375e; margin: 4px; cursor: pointer; }
+button:hover { background: #327ac0; } input { padding: 8px; border: 1px solid #999; }
+.box { width: 174px; height: 60px; padding: 10px; margin: 10px; background: #dceaff; border: 3px solid #174b85; }
+#specific { color: #16803c; } .inline { display: inline-block; width: 100px; padding: 10px; background: #dceaff; }
+.flex { display: flex; gap: 10px; } .flex div { flex: 1; background: #dceaff; padding: 12px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .grid div { background: #f3dfb9; padding: 12px; }
+.relative { position: relative; height: 70px; background: #eee; } .absolute { position: absolute; right: 10px; top: 10px; background: #bce3c8; padding: 8px; }
+table { border-collapse: collapse; width: 100%; } td, th { border: 1px solid #aaa; padding: 8px; text-align: left; }
+a { color: #174b85; } pre { white-space: pre-wrap; background: #eee; padding: 12px; }
+@media (max-width: 600px) { body { margin: 8px; } .responsive { color: red; } }
+</style>
+</head>
+<body>
+<h1>LiteBrowser Feature Test</h1>
+<p id="boot">JavaScript has not executed yet.</p>
+<section><h2>1. HTML and typography</h2><p>Normal <b>bold</b> <i>italic</i> <u>underline</u> <s>strike</s> <sup>superscript</sup> <sub>subscript</sub>.</p><p>Unicode: Здравей, България! &amp; &lt; &gt; &copy;</p><ul><li>Unordered list</li><li>Second item</li></ul><ol><li>Ordered list</li><li>Second item</li></ol><table><tr><th>Engine</th><th>Purpose</th></tr><tr><td>litehtml</td><td>Layout</td></tr><tr><td>QuickJS</td><td>JavaScript</td></tr></table></section>
+<section><h2>2. CSS layout</h2><div class="box">174px content width</div><p id="specific">Green text via ID selector</p><div class="inline">Inline A</div> <div class="inline">Inline B</div><p>Positioning:</p><div class="relative"><div class="absolute">Top right</div></div><p>Flexbox probe:</p><div class="flex"><div>A</div><div>B</div><div>C</div></div><p>Grid probe:</p><div class="grid"><div>A</div><div>B</div><div>C</div><div>D</div></div><p class="responsive">Media query: red below 600px.</p></section>
+<section><h2>3. JavaScript and DOM</h2><p id="counter">Count: 0</p><button onclick="increment()">Increment</button><button onclick="resetCount()">Reset</button><button onclick="alert('Hello from QuickJS!')">Alert</button><p id="target">Original text</p><button onclick="changeText()">Change text</button><button onclick="changeHTML()">Change HTML</button><button onclick="changeStyle()">Change CSS</button><button onclick="appendNode()">Append element</button><div id="nodes"></div><button id="listener">addEventListener test</button><p id="eventResult">Waiting for event</p></section>
+<section><h2>4. Forms</h2><input id="name" type="text" value="Hello" placeholder="Type here"><button onclick="readInput()">Read value</button><p id="inputResult">Waiting for input</p><p><input type="checkbox" id="check"> Checkbox <input type="radio" name="choice"> A <input type="radio" name="choice"> B</p><select><option>Option A</option><option>Option B</option></select><p><textarea rows="3" cols="30">Editable text</textarea></p></section>
+<section><h2>5. Timers</h2><p id="timer">Waiting</p><button onclick="startTimeout()">setTimeout (1 second)</button><button onclick="startInterval()">Start interval</button><button onclick="stopInterval()">Stop interval</button></section>
+<section><h2>6. Navigation and images</h2><p><a href="#top-end">Jump to bottom</a> | <a href="https://example.com/">Open example.com</a></p><img width="32" height="32" alt="Embedded PNG probe" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0ioAAAAASUVORK5CYII="></section>
+<section><h2>7. JavaScript compatibility probes</h2><button onclick="runTests()">Run tests</button><pre id="results">Not run</pre><p>API presence does not guarantee complete implementation. CSS layout tests require visual inspection.</p></section>
+<p id="top-end">End of test page</p>
+<script>
+var count=0, intervalId=null, ticks=0;
+function el(id){return document.getElementById(id);}
+function put(id,s){el(id).textContent=String(s);}
+function increment(){put('counter','Count: '+(++count));}
+function resetCount(){count=0;put('counter','Count: 0');}
+function changeText(){put('target','DOM updated: Здравей!');}
+function changeHTML(){el('target').innerHTML='<b>Bold HTML inserted</b>';}
+function changeStyle(){el('target').style.color='red';}
+function appendNode(){var p=document.createElement('p');p.textContent='New DOM element';el('nodes').appendChild(p);}
+function readInput(){put('inputResult',el('name').value);}
+function startTimeout(){put('timer','Scheduled');setTimeout(function(){put('timer','Timeout fired');},1000);}
+function startInterval(){if(intervalId!==null)return;ticks=0;intervalId=setInterval(function(){put('timer','Ticks: '+(++ticks));},1000);}
+function stopInterval(){if(intervalId!==null)clearInterval(intervalId);intervalId=null;}
+function runTests(){var lines=[];function test(n,f){try{lines.push((f()?'PASS ':'FAIL ')+n);}catch(e){lines.push('FAIL '+n+': '+e);}}
+test('Arithmetic',function(){return 2+2===4;});test('Array.map',function(){return [1,2].map(function(x){return x*2;}).join(',')==='2,4';});test('JSON',function(){return JSON.parse('{"a":1}').a===1;});test('ES6 Map',function(){return new Map([['a',1]]).get('a')===1;});test('Promise available',function(){return typeof Promise==='function';});test('getElementById',function(){return !!el('target');});test('querySelector',function(){return !!document.querySelector('#target');});test('querySelectorAll',function(){return document.querySelectorAll('button').length>0;});test('createElement',function(){return !!document.createElement('div');});test('textContent round trip',function(){var e=el('target');e.textContent='Test';return e.textContent==='Test';});test('addEventListener available',function(){return typeof el('listener').addEventListener==='function';});test('setTimeout available',function(){return typeof setTimeout==='function';});test('setInterval available',function(){return typeof setInterval==='function';});test('fetch available',function(){return typeof fetch==='function';});test('localStorage available',function(){return typeof localStorage!=='undefined';});test('XMLHttpRequest available',function(){return typeof XMLHttpRequest==='function';});test('Canvas API',function(){return typeof document.createElement('canvas').getContext==='function';});test('WebSocket available',function(){return typeof WebSocket==='function';});test('getComputedStyle available',function(){return typeof getComputedStyle==='function';});put('results',lines.join('\n'));}
+try{put('boot','JavaScript executed successfully.');}catch(e){}
+try{el('listener').addEventListener('click',function(){put('eventResult','Event listener fired');});}catch(e){}
+</script>
+</body>
+</html>
