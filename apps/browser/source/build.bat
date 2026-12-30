@@ -1,6 +1,6 @@
 
 @echo off
-setlocal EnableExtensions EnableDelayedExpansion
+setlocal EnableExtensions DisableDelayedExpansion
 cd /d "%~dp0"
 
 rem ============================================================
@@ -79,17 +79,15 @@ rem ============================================================
 rem Visual Studio
 rem ============================================================
 
-where cl.exe >nul 2>nul
-if not errorlevel 1 goto msvc_init
+if /i "%VSCMD_ARG_TGT_ARCH%"=="x64" (
+    where cl.exe >nul 2>nul
+    if not errorlevel 1 goto msvc_init
+)
 
 set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
 set "VS="
 
-if exist "%VSWHERE%" (
-    for /f "usebackq tokens=*" %%i in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do (
-        set "VS=%%i"
-    )
-)
+if exist "%VSWHERE%" for /f "usebackq tokens=*" %%i in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VS=%%i"
 
 if not defined VS goto mingw_init
 
@@ -173,14 +171,10 @@ if not exist "%OBJ%\litehtml" mkdir "%OBJ%\litehtml"
 if not exist "%OBJ%\browser" mkdir "%OBJ%\browser"
 
 set "OBJECTS=%OBJ%\objects.rsp"
-set "PREVIOUS=%OBJ%\objects.previous.rsp"
-
-if exist "%OBJECTS%" copy /y "%OBJECTS%" "%PREVIOUS%" >nul
-
-type nul >"%OBJECTS%"
+set "PREVIOUS=%OBJ%\objects.linked.rsp"
 
 rem ============================================================
-rem Invalidate objects when build configuration changes
+rem Build configuration
 rem ============================================================
 
 set "CONFIG=%OBJ%\config.txt"
@@ -203,7 +197,67 @@ if not exist "%CONFIG%" (
     if errorlevel 1 set "REBUILD=1"
 )
 
+if "%REBUILD%"=="1" (
+    del /q "%OBJ%\gumbo\*.%EXT%" >nul 2>nul
+    del /q "%OBJ%\quickjs\*.%EXT%" >nul 2>nul
+    del /q "%OBJ%\litehtml\*.%EXT%" >nul 2>nul
+    del /q "%OBJ%\browser\*.%EXT%" >nul 2>nul
+)
+
 move /y "%NEWCONFIG%" "%CONFIG%" >nul
+
+rem ============================================================
+rem Scan all dependencies in one PowerShell process
+rem ============================================================
+
+echo.
+echo Scanning source files and dependencies...
+
+set "STAGE_START=%TIME%"
+
+powershell.exe -NoProfile -Command ^
+    "$ErrorActionPreference='Stop';" ^
+    "$groups=@(" ^
+    "  @{Name='gumbo';Path=(Join-Path $env:VENDOR 'litehtml\src\gumbo');Filter='*.c'}," ^
+    "  @{Name='quickjs';Path=(Join-Path $env:VENDOR 'quickjs');Filter='*.c'}," ^
+    "  @{Name='litehtml';Path=(Join-Path $env:VENDOR 'litehtml\src');Filter='*.cpp'}," ^
+    "  @{Name='browser';Path=$env:SRC;Filter='*.cpp'}" ^
+    ");" ^
+    "$headers=@(Get-ChildItem -LiteralPath $env:VENDOR,$env:SRC -Recurse -File | Where-Object {$_.Extension -in '.h','.hpp','.inl','.inc'});" ^
+    "$latest=[datetime]::MinValue;" ^
+    "foreach($h in $headers){if($h.LastWriteTimeUtc -gt $latest){$latest=$h.LastWriteTimeUtc}};" ^
+    "$scriptTime=(Get-Item -LiteralPath (Join-Path $env:ROOT 'build.bat')).LastWriteTimeUtc;" ^
+    "if($scriptTime -gt $latest){$latest=$scriptTime};" ^
+    "$objects=New-Object 'System.Collections.Generic.List[string]';" ^
+    "$q=[char]34;" ^
+    "foreach($g in $groups){" ^
+    "  $dir=Join-Path $env:OBJ $g.Name;" ^
+    "  $dirty=New-Object 'System.Collections.Generic.List[string]';" ^
+    "  $response=New-Object 'System.Collections.Generic.List[string]';" ^
+    "  $files=@(Get-ChildItem -LiteralPath $g.Path -Filter $g.Filter -File | Sort-Object Name);" ^
+    "  foreach($f in $files){" ^
+    "    $o=Join-Path $dir ($f.BaseName+'.'+$env:EXT);" ^
+    "    $objects.Add($q+$o+$q);" ^
+    "    $needs=$env:REBUILD -eq '1' -or (-not (Test-Path -LiteralPath $o));" ^
+    "    if(-not $needs){" ^
+    "      $t=(Get-Item -LiteralPath $o).LastWriteTimeUtc;" ^
+    "      $needs=$f.LastWriteTimeUtc -gt $t -or $latest -gt $t;" ^
+    "    };" ^
+    "    if($needs){" ^
+    "      $dirty.Add($f.FullName);" ^
+    "      $response.Add($q+$f.FullName+$q);" ^
+    "    };" ^
+    "  };" ^
+    "  [IO.File]::WriteAllLines((Join-Path $dir 'compile.rsp'),$response.ToArray(),[Text.Encoding]::Default);" ^
+    "  [IO.File]::WriteAllLines((Join-Path $dir 'dirty.txt'),$dirty.ToArray(),[Text.Encoding]::UTF8);" ^
+    "  [IO.File]::WriteAllText((Join-Path $dir 'count.txt'),[string]$files.Count);" ^
+    "  [IO.File]::WriteAllText((Join-Path $dir 'dirty_count.txt'),[string]$dirty.Count);" ^
+    "};" ^
+    "[IO.File]::WriteAllLines($env:OBJECTS,$objects.ToArray(),[Text.Encoding]::Default);"
+
+if errorlevel 1 goto failed
+
+call :timing "Dependency scanning" "%STAGE_START%"
 
 rem ============================================================
 rem Gumbo
@@ -216,8 +270,6 @@ echo [1/5] Gumbo
 
 set "GROUP=gumbo"
 set "LANG=c"
-set "SOURCE_DIR=%VENDOR%\litehtml\src\gumbo"
-set "PATTERN=*.c"
 set "EXTRA=%GUMBOFLAGS%"
 
 call :compile_group
@@ -236,8 +288,6 @@ echo [2/5] QuickJS-NG
 
 set "GROUP=quickjs"
 set "LANG=c"
-set "SOURCE_DIR=%VENDOR%\quickjs"
-set "PATTERN=*.c"
 set "EXTRA=%QUICKJSFLAGS%"
 
 call :compile_group
@@ -256,8 +306,6 @@ echo [3/5] litehtml
 
 set "GROUP=litehtml"
 set "LANG=cpp"
-set "SOURCE_DIR=%VENDOR%\litehtml\src"
-set "PATTERN=*.cpp"
 set "EXTRA="
 
 call :compile_group
@@ -276,8 +324,6 @@ echo [4/5] LiteBrowser
 
 set "GROUP=browser"
 set "LANG=cpp"
-set "SOURCE_DIR=%SRC%"
-set "PATTERN=*.cpp"
 set "EXTRA="
 
 call :compile_group
@@ -289,13 +335,18 @@ rem ============================================================
 rem Determine whether linking is necessary
 rem ============================================================
 
+set "STAGE_START=%TIME%"
+
+echo.
+echo [5/5] Linking
+
 if not exist "%EXE%" set "LINK_NEEDED=1"
 if not exist "%PREVIOUS%" set "LINK_NEEDED=1"
 if not exist "%BUILD%\compiler.txt" set "LINK_NEEDED=1"
 
 if exist "%BUILD%\compiler.txt" (
-    set /p LAST_COMPILER=<"%BUILD%\compiler.txt"
-    if /i not "!LAST_COMPILER!"=="%COMPILER%" set "LINK_NEEDED=1"
+    findstr /i /x /c:"%COMPILER%" "%BUILD%\compiler.txt" >nul
+    if errorlevel 1 set "LINK_NEEDED=1"
 )
 
 if exist "%PREVIOUS%" (
@@ -303,28 +354,28 @@ if exist "%PREVIOUS%" (
     if errorlevel 1 set "LINK_NEEDED=1"
 )
 
-if "%COMPILED%" NEQ "0" set "LINK_NEEDED=1"
+if not "%COMPILED%"=="0" set "LINK_NEEDED=1"
 
 if "%LINK_NEEDED%"=="0" (
     powershell.exe -NoProfile -Command ^
-        "$exe=(Get-Item -LiteralPath '%EXE%').LastWriteTimeUtc; foreach($line in Get-Content -LiteralPath '%OBJECTS%'){ $p=$line.Trim([char]34); if((Get-Item -LiteralPath $p).LastWriteTimeUtc -gt $exe){exit 1}}; exit 0"
+        "$ErrorActionPreference='Stop';" ^
+        "$exe=(Get-Item -LiteralPath $env:EXE).LastWriteTimeUtc;" ^
+        "foreach($line in Get-Content -LiteralPath $env:OBJECTS){" ^
+        "  $p=$line.Trim([char]34);" ^
+        "  if((Get-Item -LiteralPath $p).LastWriteTimeUtc -gt $exe){exit 1}" ^
+        "};exit 0"
 
     if errorlevel 1 set "LINK_NEEDED=1"
 )
-
-rem ============================================================
-rem Linking
-rem ============================================================
-
-set "STAGE_START=%TIME%"
-
-echo.
-echo [5/5] Linking
 
 if "%LINK_NEEDED%"=="0" (
     echo Up to date.
     goto link_done
 )
+
+rem ============================================================
+rem MSVC linking
+rem ============================================================
 
 if "%COMPILER%"=="MinGW" goto link_mingw
 
@@ -355,14 +406,23 @@ link /nologo ^
     advapi32.lib ^
     bcrypt.lib
 
-if errorlevel 1 goto failed
+if errorlevel 1 goto link_failed
 
 goto link_success
 
+rem ============================================================
+rem MinGW linking
+rem ============================================================
+
 :link_mingw
+
+set "LINKPROFILE="
+
+if "%PROFILE%"=="1" set "LINKPROFILE=-Wl,--stats"
 
 g++ -static -municode -mwindows -s ^
     -Wl,--gc-sections,--stack,8388608 ^
+    %LINKPROFILE% ^
     -o "%EXE%" ^
     @"%OBJECTS%" ^
     -lgdiplus ^
@@ -378,11 +438,21 @@ g++ -static -municode -mwindows -s ^
     -ladvapi32 ^
     -lbcrypt
 
-if errorlevel 1 goto failed
+if errorlevel 1 goto link_failed
+
+goto link_success
+
+:link_failed
+
+if exist "%PREVIOUS%" del /q "%PREVIOUS%"
+
+goto failed
 
 :link_success
 
 >"%BUILD%\compiler.txt" echo %COMPILER%
+
+copy /y "%OBJECTS%" "%PREVIOUS%" >nul
 
 :link_done
 
@@ -398,34 +468,32 @@ echo BUILD COMPLETE
 echo ============================================
 echo.
 
-type "%REPORT%"
-
-echo.
-echo Compiled files: %COMPILED%
-echo Skipped files:  %SKIPPED%
-
+>>"%REPORT%" echo.
 >>"%REPORT%" echo Compiled files: %COMPILED%
 >>"%REPORT%" echo Skipped files: %SKIPPED%
 
 call :timing "TOTAL BUILD" "%TOTAL_START%"
 
-echo.
-
 for %%F in ("%EXE%") do (
-    echo Executable: %%~fF
-    echo Size:       %%~zF bytes
+    >>"%REPORT%" echo Executable: %%~fF
     >>"%REPORT%" echo EXE size: %%~zF bytes
 )
 
+echo.
+type "%REPORT%"
+echo.
 echo Profile: %REPORT%
 echo ============================================
 
-if "%TEST%"=="1" (
-    call "%ROOT%\test.bat"
-    exit /b !errorlevel!
-)
+if "%TEST%"=="1" goto run_test
 
 exit /b 0
+
+:run_test
+
+call "%ROOT%\test.bat"
+
+exit /b %errorlevel%
 
 rem ============================================================
 rem Compile group
@@ -440,40 +508,8 @@ set "DIRTY_LIST=%GROUP_OBJ%\dirty.txt"
 set "DIRTY=0"
 set "COUNT=0"
 
-type nul >"%RESPONSE%"
-type nul >"%DIRTY_LIST%"
-
-rem Check source files and headers in one PowerShell invocation.
-rem Header changes conservatively invalidate affected objects.
-
-powershell.exe -NoProfile -Command ^
-    "$ErrorActionPreference='Stop';" ^
-    "$src=$env:SOURCE_DIR;" ^
-    "$obj=$env:GROUP_OBJ;" ^
-    "$ext=$env:EXT;" ^
-    "$headers=@(Get-ChildItem -LiteralPath $env:VENDOR,$env:SRC -Recurse -File | Where-Object {$_.Extension -in '.h','.hpp','.inl','.inc'});" ^
-    "$latest=[datetime]::MinValue;" ^
-    "foreach($h in $headers){if($h.LastWriteTimeUtc -gt $latest){$latest=$h.LastWriteTimeUtc}};" ^
-    "$scriptTime=(Get-Item -LiteralPath (Join-Path $env:ROOT 'build.bat')).LastWriteTimeUtc;" ^
-    "if($scriptTime -gt $latest){$latest=$scriptTime};" ^
-    "foreach($f in Get-ChildItem -LiteralPath $src -Filter $env:PATTERN -File){" ^
-    "  $o=Join-Path $obj ($f.BaseName+'.'+$ext);" ^
-    "  $q=[char]34;" ^
-    "  Add-Content -LiteralPath $env:OBJECTS -Value ($q+$o+$q) -Encoding ASCII;" ^
-    "  $dirty=$env:REBUILD -eq '1' -or !(Test-Path -LiteralPath $o);" ^
-    "  if(!$dirty){$t=(Get-Item -LiteralPath $o).LastWriteTimeUtc;$dirty=$f.LastWriteTimeUtc -gt $t -or $latest -gt $t};" ^
-    "  if($dirty){Add-Content -LiteralPath $env:RESPONSE -Value ($q+$f.FullName+$q) -Encoding ASCII;Add-Content -LiteralPath $env:DIRTY_LIST -Value $f.FullName -Encoding ASCII};" ^
-    "}"
-
-if errorlevel 1 exit /b 1
-
-for /f "usebackq delims=" %%F in ("%DIRTY_LIST%") do (
-    set /a DIRTY+=1
-)
-
-for %%F in ("%SOURCE_DIR%\%PATTERN%") do (
-    if exist "%%~fF" set /a COUNT+=1
-)
+set /p COUNT=<"%GROUP_OBJ%\count.txt"
+set /p DIRTY=<"%GROUP_OBJ%\dirty_count.txt"
 
 set /a GROUP_SKIPPED=COUNT-DIRTY
 set /a SKIPPED+=GROUP_SKIPPED
@@ -509,7 +545,6 @@ set "RESULT=%errorlevel%"
 popd
 
 if not "%RESULT%"=="0" (
-    rem Invalidate partially compiled group after failure.
     del /q "%GROUP_OBJ%\*.obj" >nul 2>nul
     exit /b 1
 )
@@ -532,20 +567,21 @@ if "%LANG%"=="cpp" (
     set "LANGFLAGS=%CPPFLAGS%"
 )
 
-rem Launch up to CORES compiler processes concurrently.
-
 powershell.exe -NoProfile -Command ^
     "$ErrorActionPreference='Stop';" ^
     "$files=@(Get-Content -LiteralPath $env:DIRTY_LIST);" ^
     "$jobs=New-Object System.Collections.ArrayList;" ^
     "$failed=$false;" ^
-    "$limit=[int]$env:CORES;" ^
+    "$limit=[Math]::Max(1,[int]$env:CORES);" ^
     "foreach($file in $files){" ^
     "  while($jobs.Count -ge $limit){" ^
     "    foreach($p in @($jobs)){" ^
-    "      if($p.HasExited){if($p.ExitCode -ne 0){$failed=$true};$jobs.Remove($p)}" ^
+    "      if($p.HasExited){" ^
+    "        if($p.ExitCode -ne 0){$failed=$true};" ^
+    "        $jobs.Remove($p);" ^
+    "      };" ^
     "    };" ^
-    "    if($jobs.Count -ge $limit){Start-Sleep -Milliseconds 25}" ^
+    "    if($jobs.Count -ge $limit){Start-Sleep -Milliseconds 25};" ^
     "  };" ^
     "  $name=[IO.Path]::GetFileNameWithoutExtension($file);" ^
     "  $out=Join-Path $env:GROUP_OBJ ($name+'.o');" ^
@@ -555,7 +591,10 @@ powershell.exe -NoProfile -Command ^
     "  $p=Start-Process -FilePath $env:CC -ArgumentList $args -WorkingDirectory $env:GROUP_OBJ -NoNewWindow -PassThru;" ^
     "  [void]$jobs.Add($p);" ^
     "};" ^
-    "foreach($p in $jobs){$p.WaitForExit();if($p.ExitCode -ne 0){$failed=$true}};" ^
+    "foreach($p in $jobs){" ^
+    "  $p.WaitForExit();" ^
+    "  if($p.ExitCode -ne 0){$failed=$true};" ^
+    "};" ^
     "if($failed){exit 1};exit 0"
 
 if errorlevel 1 (
@@ -568,7 +607,7 @@ set /a COMPILED+=DIRTY
 exit /b 0
 
 rem ============================================================
-rem High-resolution stage timing
+rem Stage timing
 rem ============================================================
 
 :timing

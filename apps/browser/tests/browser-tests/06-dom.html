@@ -1,0 +1,2 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>06-dom</title></head><body><h1>DOM</h1><button onclick="add()">Add item</button><button onclick="removeItem()">Remove item</button><ul id="list"></ul><script>var n=0;function add(){var e=document.createElement("li");e.textContent="Item "+(++n);e.style.color="green";document.getElementById("list").appendChild(e)}function removeItem(){var l=document.getElementById("list");if(l.lastChild)l.removeChild(l.lastChild)}</script><hr><a href="index.html">All tests</a></body></html>
