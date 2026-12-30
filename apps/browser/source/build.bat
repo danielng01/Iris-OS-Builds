@@ -4,7 +4,7 @@ setlocal EnableExtensions DisableDelayedExpansion
 cd /d "%~dp0"
 
 set "ROOT=%CD%"
-set "BUILD=%ROOT%\..\litebrowser-build"
+set "BUILD=%ROOT%\..\build"
 set "VENDOR=%ROOT%\vendor"
 set "SRC=%ROOT%\src"
 

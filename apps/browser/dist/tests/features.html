@@ -1,0 +1,3297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LiteBrowser Complete Compatibility Suite</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    background: #edf0f4;
+    color: #202936;
+    margin: 20px;
+    line-height: 1.5;
+}
+
+h1 { font-size: 32px; color: #173c70; }
+h2 { font-size: 23px; color: #173c70; }
+h3 { font-size: 18px; }
+
+section {
+    display: block;
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #ccd3dc;
+    border-radius: 8px;
+}
+
+button {
+    background: #2459a0;
+    color: white;
+    border: 1px solid #174078;
+    border-radius: 4px;
+    padding: 9px 16px;
+    margin: 4px;
+    cursor: pointer;
+}
+
+button:hover { background: #3878c9; }
+button:active { background: #123457; }
+
+input, textarea, select {
+    padding: 8px;
+    border: 1px solid #999;
+    margin: 4px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+td, th {
+    padding: 8px;
+    border: 1px solid #ccd3dc;
+    text-align: left;
+}
+
+th { background: #e4eaf2; }
+
+pre {
+    background: #17212e;
+    color: #dce8f8;
+    padding: 15px;
+    white-space: pre-wrap;
+    font-family: monospace;
+}
+
+code { font-family: monospace; }
+
+.pass { color: #16803c; }
+.fail { color: #c62828; }
+.pending { color: #aa7700; }
+
+.demo {
+    padding: 12px;
+    margin: 8px 0;
+    border: 1px solid #ccd3dc;
+    background: #f5f7fa;
+}
+
+.tile {
+    background: #d5e5ff;
+    border: 1px solid #6589bb;
+    padding: 10px;
+    margin: 4px;
+}
+
+.flex {
+    display: flex;
+}
+
+.flex .tile {
+    flex: 1;
+}
+
+#summary {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+#progress-track {
+    height: 20px;
+    background: #ddd;
+    border: 1px solid #aaa;
+}
+
+#progress-bar {
+    width: 0%;
+    height: 18px;
+    background: #16803c;
+}
+
+.selector-test > span {
+    color: green;
+}
+
+.selector-test span:first-child {
+    font-weight: bold;
+}
+
+[data-test="yes"] {
+    background: #bce7c9;
+}
+
+.pseudo-test::before {
+    content: "BEFORE ";
+    color: green;
+}
+
+.pseudo-test::after {
+    content: " AFTER";
+    color: blue;
+}
+
+.counter-list {
+    counter-reset: item;
+}
+
+.counter-item::before {
+    counter-increment: item;
+    content: counter(item) ". ";
+}
+
+:root {
+    --test-color: #16803c;
+}
+
+.variable-test {
+    color: var(--test-color);
+}
+
+@media (max-width: 600px) {
+    body { margin: 5px; }
+    .media-test { color: red; }
+}
+
+@media (min-width: 601px) {
+    .media-test { color: green; }
+}
+#results {
+    max-height: 300px;
+    overflow-y: auto;
+    overflow-x: auto;
+}
+</style>
+</head>
+
+<body>
+
+<h1>LiteBrowser Compatibility Suite</h1>
+
+<p id="boot" class="fail">
+    JavaScript has not executed.
+</p>
+
+<section>
+    <h2>Automatic compatibility tests</h2>
+
+    <button onclick="runAll()">Run all tests</button>
+    <button onclick="runCore()">JavaScript</button>
+    <button onclick="runDOM()">DOM</button>
+    <button onclick="runBrowser()">Browser APIs</button>
+    <button onclick="runAsync()">Async tests</button>
+    <button onclick="runCSS()">CSS API</button>
+    <button onclick="clearResults()">Clear</button>
+    <button onclick="alert(document.getElementById('results').textContent)">
+        Show report
+    </button>
+
+    <p id="summary">Not started</p>
+
+    <div id="progress-track">
+        <div id="progress-bar"></div>
+    </div>
+
+    <pre id="results">Press Run all tests.</pre>
+</section>
+
+<!-- ====================================== -->
+<!-- HTML ELEMENTS                          -->
+<!-- ====================================== -->
+
+<section>
+    <h2>1. HTML elements</h2>
+
+    <h1>Heading H1</h1>
+    <h2>Heading H2</h2>
+    <h3>Heading H3</h3>
+    <h4>Heading H4</h4>
+    <h5>Heading H5</h5>
+    <h6>Heading H6</h6>
+
+    <hr>
+
+    <p>Paragraph element.</p>
+
+    <div>DIV element.</div>
+    <span>SPAN element.</span>
+
+    <p>
+        <b>Bold</b> |
+        <strong>Strong</strong> |
+        <i>Italic</i> |
+        <em>Emphasis</em> |
+        <u>Underline</u> |
+        <s>Strike</s> |
+        <strike>Legacy strike</strike> |
+        <del>Deleted</del> |
+        <ins>Inserted</ins>
+    </p>
+
+    <p>
+        <small>Small</small> |
+        <big>Big</big> |
+        <mark>Marked</mark> |
+        <sub>Subscript</sub> |
+        <sup>Superscript</sup>
+    </p>
+
+    <p>
+        <code>printf("Hello");</code> |
+        <kbd>Ctrl+C</kbd> |
+        <samp>Output</samp> |
+        <var>variable</var> |
+        <tt>Teletype</tt>
+    </p>
+
+    <p>
+        <abbr title="HyperText Markup Language">HTML</abbr>
+        <dfn>Definition</dfn>
+        <cite>Book title</cite>
+        <q>Quotation</q>
+    </p>
+
+    <blockquote>
+        This is a blockquote.
+    </blockquote>
+
+    <address>Example address</address>
+
+    <pre>Line 1
+    Indented line
+        More indentation
+Line 4</pre>
+
+    <p>
+        Line one<br>
+        Line two<br>
+        Line three
+    </p>
+
+    <p>
+        Unicode:
+        Здравей, България!
+        日本語
+        中文
+        Ελληνικά
+        العربية
+    </p>
+
+    <p>
+        Entities:
+        &amp; &lt; &gt; &quot; &apos;
+        &copy; &reg; &euro; &nbsp;
+        &#65; &#x42;
+    </p>
+
+    <center>Legacy CENTER element</center>
+
+    <font color="red" size="5" face="Arial">
+        Legacy FONT element
+    </font>
+
+    <div align="right">Legacy align attribute</div>
+
+    <header class="demo">HEADER</header>
+    <nav class="demo">NAV</nav>
+    <main class="demo">MAIN</main>
+    <article class="demo">ARTICLE</article>
+    <aside class="demo">ASIDE</aside>
+    <footer class="demo">FOOTER</footer>
+
+    <figure>
+        <div class="tile">Figure content</div>
+        <figcaption>Figure caption</figcaption>
+    </figure>
+
+    <details>
+        <summary>DETAILS behavior probe</summary>
+        Expandable content.
+    </details>
+
+    <p hidden>This should be hidden.</p>
+
+    <custom-element class="tile">
+        Custom HTML element
+    </custom-element>
+</section>
+
+<!-- ====================================== -->
+<!-- LISTS AND TABLES                       -->
+<!-- ====================================== -->
+
+<section>
+    <h2>2. Lists and tables</h2>
+
+    <ul>
+        <li>Unordered item 1</li>
+        <li>Unordered item 2
+            <ul>
+                <li>Nested item</li>
+            </ul>
+        </li>
+    </ul>
+
+    <ol>
+        <li>Ordered item 1</li>
+        <li>Ordered item 2</li>
+        <li>Ordered item 3</li>
+    </ol>
+
+    <dl>
+        <dt>HTML</dt>
+        <dd>Document structure</dd>
+        <dt>CSS</dt>
+        <dd>Document presentation</dd>
+    </dl>
+
+    <table>
+        <caption>Table caption</caption>
+
+        <colgroup>
+            <col width="40%">
+            <col width="60%">
+        </colgroup>
+
+        <thead>
+            <tr>
+                <th>Component</th>
+                <th>Purpose</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>litehtml</td>
+                <td>HTML and CSS</td>
+            </tr>
+            <tr>
+                <td>QuickJS</td>
+                <td>JavaScript</td>
+            </tr>
+            <tr>
+                <td colspan="2">Colspan test</td>
+            </tr>
+            <tr>
+                <td rowspan="2">Rowspan test</td>
+                <td>Row A</td>
+            </tr>
+            <tr>
+                <td>Row B</td>
+            </tr>
+        </tbody>
+
+        <tfoot>
+            <tr>
+                <td colspan="2">Table footer</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <table border="2" cellspacing="8" bgcolor="#d5e5ff">
+        <tr>
+            <td align="center" valign="middle" height="50">
+                Legacy table attributes
+            </td>
+        </tr>
+    </table>
+</section>
+
+<!-- ====================================== -->
+<!-- CSS TYPOGRAPHY                         -->
+<!-- ====================================== -->
+
+<section>
+    <h2>3. CSS typography</h2>
+
+    <p style="font-family:Arial">Arial</p>
+    <p style="font-family:Georgia">Georgia</p>
+    <p style="font-family:monospace">Monospace</p>
+    <p style="font-size:12px">12px font</p>
+    <p style="font-size:24px">24px font</p>
+    <p style="font-size:2em">2em font</p>
+    <p style="font-weight:700">Font weight 700</p>
+    <p style="font-style:italic">Italic font</p>
+    <p style="font-variant:small-caps">Small caps</p>
+
+    <p style="font:italic bold 20px Georgia">
+        Font shorthand
+    </p>
+
+    <p style="color:red">Named color</p>
+    <p style="color:#008800">Hex color</p>
+    <p style="color:rgb(0,0,255)">RGB color</p>
+    <p style="color:rgba(255,0,0,0.5)">RGBA color</p>
+    <p style="color:hsl(120,100%,30%)">HSL color</p>
+
+    <p style="text-align:left">Left aligned</p>
+    <p style="text-align:center">Center aligned</p>
+    <p style="text-align:right">Right aligned</p>
+
+    <p style="text-indent:40px">Indented text</p>
+
+    <p style="text-transform:uppercase">uppercase</p>
+    <p style="text-transform:lowercase">LOWERCASE</p>
+    <p style="text-transform:capitalize">capitalized text</p>
+
+    <p style="text-decoration:underline">Underline</p>
+    <p style="text-decoration:overline">Overline</p>
+    <p style="text-decoration:line-through">Line through</p>
+
+    <p style="text-decoration-line:underline;
+              text-decoration-color:red;
+              text-decoration-style:dotted;
+              text-decoration-thickness:3px">
+        Advanced text decoration
+    </p>
+
+    <p style="text-emphasis:filled dot red">
+        Text emphasis probe
+    </p>
+
+    <p style="line-height:2">
+        Double line height<br>
+        Second line<br>
+        Third line
+    </p>
+
+    <p style="white-space:pre">A     B     C</p>
+    <p style="white-space:normal">A     B     C</p>
+
+    <p style="white-space:nowrap">
+        This text should remain on one line even when
+        the window becomes very narrow.
+    </p>
+
+    <p>
+        Normal
+        <span style="vertical-align:super">Super</span>
+        <span style="vertical-align:sub">Sub</span>
+    </p>
+
+    <p style="letter-spacing:5px">
+        Letter spacing probe
+    </p>
+
+    <p style="word-spacing:20px">
+        Word spacing probe
+    </p>
+</section>
+
+<!-- ====================================== -->
+<!-- CSS BOX MODEL                          -->
+<!-- ====================================== -->
+
+<section>
+    <h2>4. CSS box model</h2>
+
+    <div class="demo"
+         style="width:174px;height:60px">
+        174 x 60
+    </div>
+
+    <div class="demo"
+         style="width:50%">
+        Width 50%
+    </div>
+
+    <div class="demo"
+         style="min-width:200px;max-width:350px">
+        Min and max width
+    </div>
+
+    <div class="demo"
+         style="min-height:80px;max-height:120px">
+        Min and max height
+    </div>
+
+    <div class="demo"
+         style="margin:20px;padding:20px">
+        Margin and padding
+    </div>
+
+    <div class="demo"
+         style="margin-top:5px;
+                margin-right:20px;
+                margin-bottom:30px;
+                margin-left:40px;
+                padding-top:5px;
+                padding-right:10px;
+                padding-bottom:15px;
+                padding-left:20px">
+        Individual margins and padding
+    </div>
+
+    <div style="width:200px;padding:20px;
+                border:5px solid red;
+                box-sizing:content-box">
+        Content box
+    </div>
+
+    <div style="width:200px;padding:20px;
+                border:5px solid blue;
+                box-sizing:border-box">
+        Border box
+    </div>
+
+    <div class="demo"
+         style="width:200px;height:40px;overflow:hidden">
+        Overflow hidden<br>
+        Second line<br>
+        Third line<br>
+        Fourth line
+    </div>
+
+    <div class="demo" style="visibility:hidden">
+        Invisible but occupies space
+    </div>
+
+    <div style="display:none">
+        Should not occupy space
+    </div>
+</section>
+
+<!-- ====================================== -->
+<!-- CSS BORDERS AND BACKGROUNDS            -->
+<!-- ====================================== -->
+
+<section>
+    <h2>5. Borders and backgrounds</h2>
+
+    <div class="demo" style="border:4px solid red">
+        Solid border
+    </div>
+
+    <div class="demo" style="border:4px dashed blue">
+        Dashed border
+    </div>
+
+    <div class="demo" style="border:4px dotted green">
+        Dotted border
+    </div>
+
+    <div class="demo" style="border:6px double black">
+        Double border
+    </div>
+
+    <div class="demo" style="border:6px groove gray">
+        Groove border
+    </div>
+
+    <div class="demo"
+         style="border-top:5px solid red;
+                border-right:5px solid green;
+                border-bottom:5px solid blue;
+                border-left:5px solid orange">
+        Individual borders
+    </div>
+
+    <div class="demo"
+         style="border-width:2px 4px 6px 8px;
+                border-style:solid;
+                border-color:red green blue orange">
+        Border shorthand values
+    </div>
+
+    <div class="demo"
+         style="border:3px solid blue;border-radius:20px">
+        Rounded corners
+    </div>
+
+    <div class="demo"
+         style="border:3px solid blue;
+                border-top-left-radius:30px;
+                border-top-right-radius:10px;
+                border-bottom-left-radius:5px;
+                border-bottom-right-radius:20px">
+        Individual corner radii
+    </div>
+
+    <div class="demo" style="background-color:#bce7c9">
+        Background color
+    </div>
+
+    <div class="demo"
+         style="background:linear-gradient(to right,red,blue)">
+        Linear gradient probe
+    </div>
+
+    <div class="demo"
+         style="background:radial-gradient(circle,white,blue)">
+        Radial gradient probe
+    </div>
+
+    <div class="demo"
+         style="background-color:yellow;
+                background-clip:content-box;
+                padding:20px;
+                border:5px solid black">
+        Background clip
+    </div>
+
+    <div class="demo"
+         style="box-shadow:5px 5px 10px #555">
+        Box shadow probe
+    </div>
+
+    <div class="demo" style="opacity:0.3">
+        Opacity probe
+    </div>
+</section>
+
+<!-- ====================================== -->
+<!-- CSS LAYOUT                             -->
+<!-- ====================================== -->
+
+<section>
+    <h2>6. Layout and positioning</h2>
+
+    <div style="display:block" class="tile">Block A</div>
+    <div style="display:block" class="tile">Block B</div>
+
+    <span style="display:inline" class="tile">Inline A</span>
+    <span style="display:inline" class="tile">Inline B</span>
+
+    <div style="display:inline-block;width:100px"
+         class="tile">Inline block A</div>
+
+    <div style="display:inline-block;width:100px"
+         class="tile">Inline block B</div>
+
+    <div class="demo" style="position:relative;height:100px">
+        Relative container
+
+        <div class="tile"
+             style="position:absolute;top:0;right:0">
+            Top right
+        </div>
+
+        <div class="tile"
+             style="position:absolute;bottom:0;left:0">
+            Bottom left
+        </div>
+    </div>
+
+    <div class="demo" style="position:relative;height:100px">
+        <div style="position:absolute;
+                    left:10px;top:10px;
+                    width:100px;height:60px;
+                    background:red;z-index:2">
+            Z-index 2
+        </div>
+
+        <div style="position:absolute;
+                    left:50px;top:30px;
+                    width:100px;height:60px;
+                    background:blue;color:white;z-index:1">
+            Z-index 1
+        </div>
+    </div>
+
+    <div class="demo">
+        <div class="tile" style="float:left;width:100px">
+            Float left
+        </div>
+
+        <div class="tile" style="float:right;width:100px">
+            Float right
+        </div>
+
+        Text should wrap around floating elements.
+
+        <div style="clear:both">Cleared floats</div>
+    </div>
+
+    <div style="display:table;width:100%">
+        <div style="display:table-row">
+            <div style="display:table-cell" class="tile">
+                CSS table cell A
+            </div>
+            <div style="display:table-cell" class="tile">
+                CSS table cell B
+            </div>
+        </div>
+    </div>
+
+    <h3>Flexbox</h3>
+
+    <div class="flex">
+        <div class="tile">A</div>
+        <div class="tile">B</div>
+        <div class="tile">C</div>
+    </div>
+
+    <div style="display:flex;flex-direction:row-reverse">
+        <div class="tile">1</div>
+        <div class="tile">2</div>
+        <div class="tile">3</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column">
+        <div class="tile">Column A</div>
+        <div class="tile">Column B</div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;width:250px">
+        <div class="tile" style="width:100px">A</div>
+        <div class="tile" style="width:100px">B</div>
+        <div class="tile" style="width:100px">C</div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between">
+        <div class="tile">Left</div>
+        <div class="tile">Middle</div>
+        <div class="tile">Right</div>
+    </div>
+
+    <div style="display:flex;align-items:center;height:100px">
+        <div class="tile">Centered A</div>
+        <div class="tile">Centered B</div>
+    </div>
+
+    <div style="display:flex;align-items:flex-start;height:100px">
+        <div class="tile" style="align-self:flex-end">
+            Align self end
+        </div>
+        <div class="tile">Start</div>
+    </div>
+
+    <div style="display:flex">
+        <div class="tile" style="flex-grow:1">Grow 1</div>
+        <div class="tile" style="flex-grow:2">Grow 2</div>
+    </div>
+
+    <div style="display:flex;width:220px">
+        <div class="tile"
+             style="flex-basis:200px;flex-shrink:1">Shrink 1</div>
+        <div class="tile"
+             style="flex-basis:200px;flex-shrink:2">Shrink 2</div>
+    </div>
+
+    <div style="display:flex">
+        <div class="tile" style="order:3">Order 3</div>
+        <div class="tile" style="order:1">Order 1</div>
+        <div class="tile" style="order:2">Order 2</div>
+    </div>
+
+    <div style="display:inline-flex">
+        <div class="tile">Inline flex A</div>
+        <div class="tile">Inline flex B</div>
+    </div>
+
+    <h3>Unsupported layout probes</h3>
+
+    <div style="display:grid;
+                grid-template-columns:1fr 1fr;
+                gap:10px">
+        <div class="tile">Grid A</div>
+        <div class="tile">Grid B</div>
+        <div class="tile">Grid C</div>
+        <div class="tile">Grid D</div>
+    </div>
+
+    <div class="tile" style="transform:rotate(10deg)">
+        Transform probe
+    </div>
+
+    <div class="tile" style="filter:blur(2px)">
+        Filter probe
+    </div>
+</section>
+
+<!-- ====================================== -->
+<!-- CSS UNITS                              -->
+<!-- ====================================== -->
+
+<section>
+    <h2>7. CSS measurement units</h2>
+
+    <div class="tile" style="width:100px">100px</div>
+    <div class="tile" style="width:50%">50%</div>
+    <div class="tile" style="width:10em">10em</div>
+    <div class="tile" style="width:10rem">10rem</div>
+    <div class="tile" style="width:20ex">20ex</div>
+    <div class="tile" style="width:20ch">20ch</div>
+    <div class="tile" style="width:30vw">30vw</div>
+    <div class="tile" style="width:10vh">10vh</div>
+    <div class="tile" style="width:20vmin">20vmin</div>
+    <div class="tile" style="width:20vmax">20vmax</div>
+    <div class="tile" style="width:100pt">100pt</div>
+    <div class="tile" style="width:10pc">10pc</div>
+    <div class="tile" style="width:5cm">5cm</div>
+    <div class="tile" style="width:50mm">50mm</div>
+    <div class="tile" style="width:2in">2in</div>
+
+    <div class="tile" style="width:calc(100% - 40px)">
+        calc() probe
+    </div>
+</section>
+
+<!-- ====================================== -->
+<!-- CSS SELECTORS                          -->
+<!-- ====================================== -->
+
+<section>
+    <h2>8. Selectors and generated content</h2>
+
+    <div class="selector-test">
+        <span>Direct child, first child</span>
+        <span>Direct child</span>
+        <div>
+            <span>Nested descendant</span>
+        </div>
+    </div>
+
+    <p data-test="yes">Attribute selector</p>
+
+    <p class="pseudo-test">Generated content</p>
+
+    <div class="counter-list">
+        <div class="counter-item">Counter item</div>
+        <div class="counter-item">Counter item</div>
+        <div class="counter-item">Counter item</div>
+    </div>
+
+    <p class="variable-test">CSS variable probe</p>
+
+    <p class="media-test">
+        Media query: green above 600px, red below.
+    </p>
+
+    <p style="color:blue;color:red!important;color:green">
+        Important declaration: should be red.
+    </p>
+
+    <div style="color:purple">
+        Parent color
+        <span style="color:inherit">Inherited color</span>
+    </div>
+
+    <ul style="list-style-type:square">
+        <li>Square bullet</li>
+    </ul>
+
+    <ol style="list-style-type:upper-roman">
+        <li>Roman numeral</li>
+        <li>Roman numeral</li>
+    </ol>
+
+    <ul style="list-style-position:inside">
+        <li>Inside list marker</li>
+    </ul>
+</section>
+
+<!-- ====================================== -->
+<!-- DOM INTERACTION                        -->
+<!-- ====================================== -->
+
+<section>
+    <h2>9. Interactive DOM tests</h2>
+
+    <p id="counter">Count: 0</p>
+
+    <button onclick="increment()">Increment</button>
+    <button onclick="decrement()">Decrement</button>
+    <button onclick="resetCount()">Reset</button>
+
+    <p id="target" class="original">Original text</p>
+
+    <button onclick="changeText()">textContent</button>
+    <button onclick="changeHTML()">innerHTML</button>
+    <button onclick="changeStyle()">style.color</button>
+    <button onclick="changeClass()">classList</button>
+    <button onclick="changeAttribute()">setAttribute</button>
+    <button onclick="toggleHidden()">Toggle hidden</button>
+
+    <div id="nodes" class="demo"></div>
+
+    <button onclick="appendNode()">Append</button>
+    <button onclick="prependNode()">Prepend</button>
+    <button onclick="removeNode()">Remove last</button>
+    <button onclick="clearNodes()">Clear children</button>
+
+    <button id="listener">Event listener</button>
+    <button onclick="syntheticClick()">Synthetic click</button>
+
+    <p id="eventResult">Waiting for event.</p>
+
+    <div id="bubble-parent" class="demo">
+        Parent
+        <button id="bubble-child">Event bubbling</button>
+    </div>
+
+    <p id="bubble-result">Waiting for bubbling.</p>
+
+    <button onclick="alert('Hello from QuickJS!')">
+        alert()
+    </button>
+
+    <button onclick="testConfirm()">confirm()</button>
+    <button onclick="testPrompt()">prompt() probe</button>
+
+    <p id="dialog-result">Dialog result</p>
+</section>
+
+<!-- ====================================== -->
+<!-- FORM CONTROLS                          -->
+<!-- ====================================== -->
+
+<section>
+    <h2>10. Forms and attributes</h2>
+
+    <form id="test-form" action="" method="GET">
+
+        <p>
+            <label for="name">Text input</label>
+            <input id="name" name="name"
+                   type="text" value="Hello"
+                   placeholder="Enter text">
+        </p>
+
+        <p>
+            <label>Password</label>
+            <input id="password" type="password"
+                   value="secret">
+        </p>
+
+        <p>
+            <input id="check" type="checkbox" checked>
+            <label for="check">Checkbox</label>
+        </p>
+
+        <p>
+            <input type="radio" name="choice" value="A">
+            Radio A
+            <input type="radio" name="choice" value="B">
+            Radio B
+        </p>
+
+        <p>
+            <input type="hidden" name="hidden" value="123">
+            <input type="text" value="Disabled" disabled>
+            <input type="text" value="Read only" readonly>
+        </p>
+
+        <p>
+            <select id="select">
+                <option value="A">Option A</option>
+                <option value="B">Option B</option>
+            </select>
+        </p>
+
+        <p>
+            <textarea id="textarea" rows="3" cols="30">
+Editable textarea
+            </textarea>
+        </p>
+
+        <p>
+            Number <input type="number" value="42">
+            Range <input type="range" min="0" max="100">
+        </p>
+
+        <p>
+            Date <input type="date">
+            Color <input type="color" value="#ff0000">
+        </p>
+
+        <p>
+            File <input type="file">
+        </p>
+
+        <input type="submit" value="Submit GET">
+        <input type="reset" value="Reset form">
+
+    </form>
+
+    <button onclick="readInput()">Read input</button>
+    <button onclick="writeInput()">Write input</button>
+    <button onclick="focusInput()">Focus</button>
+    <button onclick="blurInput()">Blur</button>
+    <button onclick="toggleCheck()">Toggle checkbox</button>
+
+    <p id="inputResult">Waiting for input.</p>
+    <p id="inputEvent">Waiting for input event.</p>
+</section>
+
+<!-- ====================================== -->
+<!-- TIMERS                                 -->
+<!-- ====================================== -->
+
+<section>
+    <h2>11. Timers and animation</h2>
+
+    <p id="timer">Waiting.</p>
+
+    <button onclick="startTimeout()">Timeout</button>
+    <button onclick="startInterval()">Start interval</button>
+    <button onclick="stopInterval()">Stop interval</button>
+
+    <button onclick="startAnimation()">Animation</button>
+    <button onclick="stopAnimation()">Stop animation</button>
+
+    <div style="width:100%;height:40px;background:#ddd">
+        <div id="animation-box"
+             style="width:20px;height:40px;background:#2459a0">
+        </div>
+    </div>
+</section>
+
+<!-- ====================================== -->
+<!-- IMAGES AND NAVIGATION                  -->
+<!-- ====================================== -->
+
+<section>
+    <h2>12. Images and navigation</h2>
+
+    <p>Embedded PNG:</p>
+
+    <img width="80" height="80"
+         alt="Embedded PNG"
+         src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0ioAAAAASUVORK5CYII=">
+
+    <p>Missing image and alternative text:</p>
+
+    <img src="nonexistent.png"
+         alt="Image not found"
+         width="100" height="40">
+
+    <p>
+        <a href="#page-end">Jump to end</a>
+    </p>
+
+    <p>
+        <a href="https://example.com/">Open example.com</a>
+    </p>
+
+    <button onclick="history.back()">Back</button>
+    <button onclick="history.forward()">Forward</button>
+    <button onclick="location.reload()">Reload</button>
+
+    <button onclick="showEnvironment()">Environment</button>
+
+    <pre id="environment">Not loaded.</pre>
+</section>
+
+<!-- ====================================== -->
+<!-- EXPERIMENTAL BROWSER FEATURES          -->
+<!-- ====================================== -->
+
+<section>
+    <h2>13. Advanced browser API probes</h2>
+
+    <button onclick="testCanvas()">Canvas 2D</button>
+    <button onclick="testStorage()">localStorage</button>
+    <button onclick="testFetch()">Fetch</button>
+    <button onclick="testSVG()">SVG</button>
+
+    <p id="advanced-result">Not tested.</p>
+
+    <canvas id="canvas" width="300" height="100">
+        Canvas fallback text.
+    </canvas>
+
+    <svg width="200" height="100">
+        <rect x="10" y="10" width="180" height="80"
+              fill="blue"/>
+        <circle cx="100" cy="50" r="30" fill="red"/>
+    </svg>
+
+    <p>Progress element:</p>
+    <progress value="60" max="100">60%</progress>
+
+    <p>Meter element:</p>
+    <meter value="0.7">70%</meter>
+
+    <p>Audio element:</p>
+    <audio controls></audio>
+
+    <p>Video element:</p>
+    <video controls width="200" height="100"></video>
+</section>
+
+<section>
+    <h2>14. Test sandbox</h2>
+
+    <div id="sandbox" class="demo">
+        <div id="fixture" class="fixture">
+            <span class="child" data-name="first">First</span>
+            <span class="child" data-name="second">Second</span>
+        </div>
+    </div>
+</section>
+
+<p id="page-end">End of compatibility suite.</p>
+
+<!-- ====================================== -->
+<!-- JAVASCRIPT TEST ENGINE                 -->
+<!-- ====================================== -->
+
+<script>
+
+var passed = 0;
+var failed = 0;
+var missing = 0;
+var pending = 0;
+var lines = [];
+var count = 0;
+var nodeCount = 0;
+var intervalId = null;
+var animationId = null;
+var generation = 0;
+var ticks = 0;
+
+function el(id) {
+    return document.getElementById(id);
+}
+
+function put(id, value) {
+    var node = el(id);
+    if (node) node.textContent = String(value);
+}
+
+function updateReport() {
+    var total = passed + failed + missing;
+    var score = total ? Math.round(passed / total * 100) : 0;
+
+    put("summary",
+        "PASS: " + passed +
+        " | FAIL: " + failed +
+        " | MISSING: " + missing +
+        " | PENDING: " + pending +
+        " | Score: " + score + "%"
+    );
+
+    put("results", lines.join("\n"));
+
+    try {
+        el("progress-bar").style.width = score + "%";
+    } catch (e) {}
+}
+
+function record(status, name, detail) {
+    if (status === "PASS") passed++;
+    else if (status === "FAIL") failed++;
+    else if (status === "MISSING") missing++;
+
+    lines.push(
+        status + "  " + name +
+        (detail ? " : " + detail : "")
+    );
+}
+
+function group(name) {
+    lines.push("\n=== " + name + " ===");
+}
+
+function test(name, fn) {
+    try {
+        record(fn() ? "PASS" : "FAIL", name);
+    } catch (e) {
+        record("FAIL", name, String(e));
+    }
+}
+
+function probe(name, fn) {
+    try {
+        record(fn() ? "PASS" : "MISSING", name);
+    } catch (e) {
+        record("MISSING", name, String(e));
+    }
+}
+
+function testCode(name, code) {
+    test(name, function() {
+        return Function(code)() === true;
+    });
+}
+
+function clearResults() {
+    generation++;
+    passed = 0;
+    failed = 0;
+    missing = 0;
+    pending = 0;
+    lines = [];
+    updateReport();
+}
+
+/* ====================================== */
+/* CORE JAVASCRIPT                        */
+/* ====================================== */
+
+function runCore() {
+    group("JavaScript language");
+
+    test("Arithmetic", function() {
+        return 2 + 2 === 4 && 6 * 7 === 42;
+    });
+
+    test("Comparison operators", function() {
+        return 5 > 3 && 3 < 5 && 1 !== "1";
+    });
+
+    test("Logical operators", function() {
+        return true && !false;
+    });
+
+    test("Bitwise operators", function() {
+        return (5 & 3) === 1 && (5 | 3) === 7;
+    });
+
+    test("typeof", function() {
+        return typeof 42 === "number";
+    });
+
+    test("Ternary operator", function() {
+        return (true ? 1 : 0) === 1;
+    });
+
+    testCode("let and const",
+        "let a=2;const b=3;return a+b===5;");
+
+    testCode("Arrow functions",
+        "return ((x)=>x*2)(5)===10;");
+
+    testCode("Template literals",
+        "let x=42;return `Value: ${x}`==='Value: 42';");
+
+    testCode("Destructuring",
+        "const {a,b}={a:1,b:2};return a+b===3;");
+
+    testCode("Array destructuring",
+        "const [a,b]=[1,2];return a+b===3;");
+
+    testCode("Spread operator",
+        "return [...[1,2],3].length===3;");
+
+    testCode("Rest parameters",
+        "function f(...a){return a.length;}return f(1,2)===2;");
+
+    testCode("Default parameters",
+        "function f(a=42){return a;}return f()===42;");
+
+    testCode("Optional chaining",
+        "return ({a:1})?.a===1 && null?.a===undefined;");
+
+    testCode("Nullish coalescing",
+        "return (null??42)===42;");
+
+    testCode("Classes",
+        "class A{constructor(x){this.x=x;}}return new A(5).x===5;");
+
+    testCode("Class inheritance",
+        "class A{f(){return 42;}}class B extends A{}return new B().f()===42;");
+
+    testCode("Private class fields",
+        "class A{#x=42;f(){return this.#x;}}return new A().f()===42;");
+
+    testCode("Generators",
+        "function* f(){yield 42;}return f().next().value===42;");
+
+    testCode("for...of",
+        "let s=0;for(let x of [1,2,3])s+=x;return s===6;");
+
+    testCode("for...in",
+        "let s='';for(let k in {a:1})s+=k;return s==='a';");
+
+    testCode("BigInt",
+        "return 100n+200n===300n;");
+
+    testCode("Async function syntax",
+        "return typeof (async function(){return 1;})==='function';");
+
+    test("Closures", function() {
+        function outer(x) {
+            return function(y) { return x + y; };
+        }
+        return outer(2)(3) === 5;
+    });
+
+    test("Exception handling", function() {
+        try {
+            throw new Error("test");
+        } catch (e) {
+            return e.message === "test";
+        }
+    });
+
+    test("eval", function() {
+        return eval("6*7") === 42;
+    });
+
+    test("Function constructor", function() {
+        return new Function("return 42")() === 42;
+    });
+
+    group("Array methods");
+
+    test("Array.isArray", function() {
+        return Array.isArray([]);
+    });
+
+    test("Array.from", function() {
+        return Array.from("abc").join("") === "abc";
+    });
+
+    test("Array.of", function() {
+        return Array.of(1,2).length === 2;
+    });
+
+    test("push / pop", function() {
+        var a = [1]; a.push(2);
+        return a.pop() === 2 && a.length === 1;
+    });
+
+    test("shift / unshift", function() {
+        var a = [2]; a.unshift(1);
+        return a.shift() === 1;
+    });
+
+    test("map", function() {
+        return [1,2].map(function(x){return x*2;})
+            .join(",") === "2,4";
+    });
+
+    test("filter", function() {
+        return [1,2,3].filter(function(x){return x>1;})
+            .length === 2;
+    });
+
+    test("reduce", function() {
+        return [1,2,3].reduce(function(a,b){return a+b;},0) === 6;
+    });
+
+    test("reduceRight", function() {
+        return ["a","b"].reduceRight(function(a,b){return a+b;},"") === "ba";
+    });
+
+    test("forEach", function() {
+        var s=0;
+        [1,2,3].forEach(function(x){s+=x;});
+        return s===6;
+    });
+
+    test("find", function() {
+        return [1,2,3].find(function(x){return x>1;})===2;
+    });
+
+    test("findIndex", function() {
+        return [1,2,3].findIndex(function(x){return x===2;})===1;
+    });
+
+    test("some", function() {
+        return [1,2].some(function(x){return x===2;});
+    });
+
+    test("every", function() {
+        return [1,2].every(function(x){return x>0;});
+    });
+
+    test("includes", function() {
+        return [1,2].includes(2);
+    });
+
+    test("indexOf / lastIndexOf", function() {
+        return [1,2,1].indexOf(1)===0 &&
+               [1,2,1].lastIndexOf(1)===2;
+    });
+
+    test("slice", function() {
+        return [1,2,3].slice(1).join(",")==="2,3";
+    });
+
+    test("splice", function() {
+        var a=[1,2,3]; a.splice(1,1);
+        return a.join(",")==="1,3";
+    });
+
+    test("concat", function() {
+        return [1].concat([2]).length===2;
+    });
+
+    test("sort", function() {
+        return [3,1,2].sort().join(",")==="1,2,3";
+    });
+
+    test("reverse", function() {
+        return [1,2].reverse().join(",")==="2,1";
+    });
+
+    test("fill", function() {
+        return new Array(3).fill(7).join(",")==="7,7,7";
+    });
+
+    test("copyWithin", function() {
+        return [1,2,3].copyWithin(0,2)[0]===3;
+    });
+
+    test("flat", function() {
+        return [1,[2,[3]]].flat(2).length===3;
+    });
+
+    test("flatMap", function() {
+        return [1,2].flatMap(function(x){return [x,x];}).length===4;
+    });
+
+    test("at", function() {
+        return [1,2,3].at(-1)===3;
+    });
+
+    test("toSorted", function() {
+        return [3,1,2].toSorted().join(",")==="1,2,3";
+    });
+
+    test("toReversed", function() {
+        return [1,2].toReversed()[0]===2;
+    });
+
+    group("String methods");
+
+    test("charAt / charCodeAt", function() {
+        return "ABC".charAt(0)==="A" &&
+               "ABC".charCodeAt(0)===65;
+    });
+
+    test("codePointAt", function() {
+        return "A".codePointAt(0)===65;
+    });
+
+    test("String.fromCharCode", function() {
+        return String.fromCharCode(65)==="A";
+    });
+
+    test("String.fromCodePoint", function() {
+        return String.fromCodePoint(65)==="A";
+    });
+
+    test("includes", function() {
+        return "hello".includes("ell");
+    });
+
+    test("startsWith / endsWith", function() {
+        return "hello".startsWith("he") &&
+               "hello".endsWith("lo");
+    });
+
+    test("indexOf / lastIndexOf", function() {
+        return "aba".indexOf("a")===0 &&
+               "aba".lastIndexOf("a")===2;
+    });
+
+    test("slice / substring", function() {
+        return "hello".slice(1,3)==="el" &&
+               "hello".substring(1,3)==="el";
+    });
+
+    test("split", function() {
+        return "a,b,c".split(",").length===3;
+    });
+
+    test("replace", function() {
+        return "abc".replace("b","x")==="axc";
+    });
+
+    test("replaceAll", function() {
+        return "aaa".replaceAll("a","b")==="bbb";
+    });
+
+    test("trim", function() {
+        return " hello ".trim()==="hello";
+    });
+
+    test("trimStart / trimEnd", function() {
+        return " a".trimStart()==="a" &&
+               "a ".trimEnd()==="a";
+    });
+
+    test("repeat", function() {
+        return "ab".repeat(3)==="ababab";
+    });
+
+    test("padStart / padEnd", function() {
+        return "1".padStart(3,"0")==="001" &&
+               "1".padEnd(3,"0")==="100";
+    });
+
+    test("Case conversion", function() {
+        return "abc".toUpperCase()==="ABC" &&
+               "ABC".toLowerCase()==="abc";
+    });
+
+    test("normalize", function() {
+        return typeof "abc".normalize()==="string";
+    });
+
+    test("Unicode string", function() {
+        return "България".length===8;
+    });
+
+    group("Object and reflection");
+
+    test("Object.keys", function() {
+        return Object.keys({a:1,b:2}).length===2;
+    });
+
+    test("Object.values", function() {
+        return Object.values({a:42})[0]===42;
+    });
+
+    test("Object.entries", function() {
+        return Object.entries({a:42})[0][1]===42;
+    });
+
+    test("Object.fromEntries", function() {
+        return Object.fromEntries([["a",42]]).a===42;
+    });
+
+    test("Object.assign", function() {
+        return Object.assign({}, {a:42}).a===42;
+    });
+
+    test("Object.create", function() {
+        return Object.create({a:42}).a===42;
+    });
+
+    test("Object.freeze", function() {
+        return Object.isFrozen(Object.freeze({}));
+    });
+
+    test("Object.seal", function() {
+        return Object.isSealed(Object.seal({}));
+    });
+
+    test("Object.defineProperty", function() {
+        var a={};
+        Object.defineProperty(a,"x",{value:42});
+        return a.x===42;
+    });
+
+    test("Object.getOwnPropertyDescriptor", function() {
+        return Object.getOwnPropertyDescriptor({x:42},"x").value===42;
+    });
+
+    test("Object.getPrototypeOf", function() {
+        return Object.getPrototypeOf({})===Object.prototype;
+    });
+
+    test("Object.setPrototypeOf", function() {
+        return Object.setPrototypeOf({}, {x:42}).x===42;
+    });
+
+    test("Object.hasOwn", function() {
+        return Object.hasOwn({x:1},"x");
+    });
+
+    test("Object.is", function() {
+        return Object.is(NaN,NaN);
+    });
+
+    test("Proxy", function() {
+        var p=new Proxy({},{
+            get:function(){return 42;}
+        });
+        return p.anything===42;
+    });
+
+    test("Reflect.get / Reflect.set", function() {
+        var a={};
+        Reflect.set(a,"x",42);
+        return Reflect.get(a,"x")===42;
+    });
+
+    test("Symbol", function() {
+        return Symbol("x")!==Symbol("x");
+    });
+
+    group("Numbers and mathematics");
+
+    test("parseInt", function() {
+        return parseInt("ff",16)===255;
+    });
+
+    test("parseFloat", function() {
+        return parseFloat("3.14")===3.14;
+    });
+
+    test("isNaN", function() {
+        return isNaN(NaN);
+    });
+
+    test("isFinite", function() {
+        return isFinite(42) && !isFinite(Infinity);
+    });
+
+    test("Number.isInteger", function() {
+        return Number.isInteger(42);
+    });
+
+    test("Number.isNaN", function() {
+        return Number.isNaN(NaN);
+    });
+
+    test("Number.isSafeInteger", function() {
+        return Number.isSafeInteger(42);
+    });
+
+    test("Number.toFixed", function() {
+        return (3.14159).toFixed(2)==="3.14";
+    });
+
+    test("Math.abs", function() {
+        return Math.abs(-42)===42;
+    });
+
+    test("Math.round / floor / ceil", function() {
+        return Math.round(1.6)===2 &&
+               Math.floor(1.9)===1 &&
+               Math.ceil(1.1)===2;
+    });
+
+    test("Math.min / max", function() {
+        return Math.min(1,2)===1 &&
+               Math.max(1,2)===2;
+    });
+
+    test("Math.sqrt / pow", function() {
+        return Math.sqrt(81)===9 &&
+               Math.pow(2,8)===256;
+    });
+
+    test("Math.sin / cos / tan", function() {
+        return Math.sin(0)===0 &&
+               Math.cos(0)===1 &&
+               Math.tan(0)===0;
+    });
+
+    test("Math.log / exp", function() {
+        return Math.log(1)===0 && Math.exp(0)===1;
+    });
+
+    test("Math.random", function() {
+        var n=Math.random();
+        return n>=0 && n<1;
+    });
+
+    test("Math.trunc / sign", function() {
+        return Math.trunc(3.9)===3 &&
+               Math.sign(-10)===-1;
+    });
+
+    test("Math.hypot", function() {
+        return Math.hypot(3,4)===5;
+    });
+
+    group("Collections");
+
+    test("Map", function() {
+        var m=new Map();
+        m.set("a",42);
+        return m.get("a")===42 &&
+               m.has("a") && m.size===1;
+    });
+
+    test("Map.delete / clear", function() {
+        var m=new Map([["a",1],["b",2]]);
+        m.delete("a");
+        m.clear();
+        return m.size===0;
+    });
+
+    test("Set", function() {
+        var s=new Set([1,1,2]);
+        s.add(3);
+        return s.has(3) && s.size===3;
+    });
+
+    test("Set.delete / clear", function() {
+        var s=new Set([1,2]);
+        s.delete(1);
+        s.clear();
+        return s.size===0;
+    });
+
+    test("WeakMap", function() {
+        var o={};
+        var m=new WeakMap();
+        m.set(o,42);
+        return m.get(o)===42;
+    });
+
+    test("WeakSet", function() {
+        var o={};
+        var s=new WeakSet();
+        s.add(o);
+        return s.has(o);
+    });
+
+    test("WeakRef", function() {
+        var o={x:42};
+        return new WeakRef(o).deref()===o;
+    });
+
+    probe("FinalizationRegistry", function() {
+        return typeof FinalizationRegistry==="function";
+    });
+
+    group("JSON, dates and regular expressions");
+
+    test("JSON.parse", function() {
+        return JSON.parse('{"a":42}').a===42;
+    });
+
+    test("JSON.stringify", function() {
+        return JSON.stringify({a:42})==='{"a":42}';
+    });
+
+    test("Date.now", function() {
+        return Date.now()>0;
+    });
+
+    test("Date parsing", function() {
+        return new Date("2026-01-01T00:00:00Z")
+            .getUTCFullYear()===2026;
+    });
+
+    test("Date.toISOString", function() {
+        return new Date(0).toISOString()==="1970-01-01T00:00:00.000Z";
+    });
+
+    test("RegExp.test", function() {
+        return /abc/i.test("ABC");
+    });
+
+    test("RegExp.exec", function() {
+        return /(\d+)/.exec("a42")[1]==="42";
+    });
+
+    test("String.match", function() {
+        return "a1b2".match(/\d/g).length===2;
+    });
+
+    test("String.search", function() {
+        return "abc".search(/b/)===1;
+    });
+
+    test("String.matchAll", function() {
+        return Array.from("a1b2".matchAll(/\d/g)).length===2;
+    });
+
+    test("URI encoding", function() {
+        return decodeURIComponent(encodeURIComponent("a b"))==="a b";
+    });
+
+    test("encodeURI / decodeURI", function() {
+        return decodeURI(encodeURI("https://example.com/a b"))
+            ==="https://example.com/a b";
+    });
+
+    test("atob / btoa", function() {
+        return atob(btoa("Hello"))==="Hello";
+    });
+
+    group("Binary data");
+
+    test("ArrayBuffer", function() {
+        return new ArrayBuffer(16).byteLength===16;
+    });
+
+    test("DataView", function() {
+        var v=new DataView(new ArrayBuffer(8));
+        v.setUint32(0,42);
+        return v.getUint32(0)===42;
+    });
+
+    var typedArrays=[
+        "Int8Array","Uint8Array","Uint8ClampedArray",
+        "Int16Array","Uint16Array",
+        "Int32Array","Uint32Array",
+        "Float32Array","Float64Array"
+    ];
+
+    for(var i=0;i<typedArrays.length;i++) {
+        (function(name) {
+            test(name,function() {
+                var a=new globalThis[name](4);
+                a[0]=42;
+                return a[0]===42 && a.length===4;
+            });
+        })(typedArrays[i]);
+    }
+
+    testCode("BigInt64Array",
+        "let a=new BigInt64Array(1);a[0]=42n;return a[0]===42n;");
+
+    testCode("BigUint64Array",
+        "let a=new BigUint64Array(1);a[0]=42n;return a[0]===42n;");
+
+    test("SharedArrayBuffer", function() {
+        return new SharedArrayBuffer(16).byteLength===16;
+    });
+
+    test("Atomics.load / store", function() {
+        var a=new Int32Array(new SharedArrayBuffer(4));
+        Atomics.store(a,0,42);
+        return Atomics.load(a,0)===42;
+    });
+
+    updateReport();
+}
+
+/* ====================================== */
+/* DOM TESTS                              */
+/* ====================================== */
+
+function resetFixture() {
+    var root=el("sandbox");
+
+    root.innerHTML =
+        '<div id="fixture" class="fixture">' +
+        '<span class="child" data-name="first">First</span>' +
+        '<span class="child" data-name="second">Second</span>' +
+        '</div>';
+
+    return el("fixture");
+}
+
+function runDOM() {
+    group("Document API");
+
+    test("getElementById",function(){
+        return !!el("fixture");
+    });
+
+    test("getElementsByTagName",function(){
+        return document.getElementsByTagName("button").length>0;
+    });
+
+    test("getElementsByClassName",function(){
+        return document.getElementsByClassName("tile").length>0;
+    });
+
+    test("querySelector",function(){
+        return document.querySelector("#fixture").id==="fixture";
+    });
+
+    test("querySelectorAll",function(){
+        return document.querySelectorAll("#fixture .child").length===2;
+    });
+
+    test("createElement",function(){
+        return document.createElement("div").tagName.toLowerCase()==="div";
+    });
+
+    test("createTextNode",function(){
+        return document.createTextNode("Hello").textContent==="Hello";
+    });
+
+    test("document.body",function(){
+        return !!document.body;
+    });
+
+    test("document.head",function(){
+        return !!document.head;
+    });
+
+    test("document.documentElement",function(){
+        return !!document.documentElement;
+    });
+
+    test("document.title",function(){
+        return typeof document.title==="string";
+    });
+
+    test("document.URL",function(){
+        return typeof document.URL==="string";
+    });
+
+    test("document.readyState",function(){
+        return typeof document.readyState==="string";
+    });
+
+    probe("document.currentScript property",function(){
+        return "currentScript" in document;
+    });
+
+    probe("document.write function",function(){
+        return typeof document.write==="function";
+    });
+
+    group("DOM content");
+
+    test("textContent",function(){
+        var e=document.createElement("div");
+        e.textContent="Здравей";
+        return e.textContent==="Здравей";
+    });
+
+    test("innerText",function(){
+        var e=document.createElement("div");
+        e.innerText="Hello";
+        return e.innerText==="Hello";
+    });
+
+    test("innerHTML",function(){
+        var e=document.createElement("div");
+        e.innerHTML="<b>Hello</b>";
+        return e.querySelector("b").textContent==="Hello";
+    });
+
+    test("outerHTML",function(){
+        var e=document.createElement("div");
+        return e.outerHTML.indexOf("<div")!==-1;
+    });
+
+    test("appendChild",function(){
+        var p=resetFixture();
+        var e=document.createElement("b");
+        p.appendChild(e);
+        return p.lastElementChild===e;
+    });
+
+    test("insertBefore",function(){
+        var p=resetFixture();
+        var e=document.createElement("b");
+        p.insertBefore(e,p.firstChild);
+        return p.firstChild===e;
+    });
+
+    test("removeChild",function(){
+        var p=resetFixture();
+        p.removeChild(p.firstChild);
+        return p.children.length===1;
+    });
+
+    test("append",function(){
+        var p=resetFixture();
+        p.append(document.createElement("b"));
+        return p.children.length===3;
+    });
+
+    test("prepend",function(){
+        var p=resetFixture();
+        var e=document.createElement("b");
+        p.prepend(e);
+        return p.firstElementChild===e;
+    });
+
+    test("replaceChildren",function(){
+        var p=resetFixture();
+        p.replaceChildren(document.createElement("b"));
+        return p.children.length===1;
+    });
+
+    test("remove",function(){
+        var p=resetFixture();
+        p.firstElementChild.remove();
+        return p.children.length===1;
+    });
+
+    test("contains",function(){
+        var p=resetFixture();
+        return p.contains(p.firstElementChild);
+    });
+
+    group("DOM properties");
+
+    test("nodeType",function(){
+        return resetFixture().nodeType===1;
+    });
+
+    test("nodeName",function(){
+        return resetFixture().nodeName.toLowerCase()==="div";
+    });
+
+    test("localName",function(){
+        return resetFixture().localName==="div";
+    });
+
+    test("ownerDocument",function(){
+        return resetFixture().ownerDocument===document;
+    });
+
+    test("parentNode",function(){
+        return resetFixture().parentNode.id==="sandbox";
+    });
+
+    test("parentElement",function(){
+        return resetFixture().parentElement.id==="sandbox";
+    });
+
+    test("children",function(){
+        return resetFixture().children.length===2;
+    });
+
+    test("childNodes",function(){
+        return resetFixture().childNodes.length===2;
+    });
+
+    test("firstChild / lastChild",function(){
+        var p=resetFixture();
+        return p.firstChild.textContent==="First" &&
+               p.lastChild.textContent==="Second";
+    });
+
+    test("firstElementChild / lastElementChild",function(){
+        var p=resetFixture();
+        return p.firstElementChild.textContent==="First" &&
+               p.lastElementChild.textContent==="Second";
+    });
+
+    test("nextElementSibling",function(){
+        var p=resetFixture();
+        return p.firstElementChild.nextElementSibling.textContent==="Second";
+    });
+
+    test("previousElementSibling",function(){
+        var p=resetFixture();
+        return p.lastElementChild.previousElementSibling.textContent==="First";
+    });
+
+    group("Attributes and classes");
+
+    test("setAttribute / getAttribute",function(){
+        var p=resetFixture();
+        p.setAttribute("title","Hello");
+        return p.getAttribute("title")==="Hello";
+    });
+
+    test("hasAttribute",function(){
+        return resetFixture().hasAttribute("id");
+    });
+
+    test("removeAttribute",function(){
+        var p=resetFixture();
+        p.setAttribute("title","Hello");
+        p.removeAttribute("title");
+        return !p.hasAttribute("title");
+    });
+
+    test("id property",function(){
+        var p=document.createElement("div");
+        p.id="example";
+        return p.getAttribute("id")==="example";
+    });
+
+    test("className",function(){
+        var p=resetFixture();
+        p.className="new-class";
+        return p.className==="new-class";
+    });
+
+    test("classList.add",function(){
+        var p=resetFixture();
+        p.classList.add("active");
+        return p.classList.contains("active");
+    });
+
+    test("classList.remove",function(){
+        var p=resetFixture();
+        p.classList.remove("fixture");
+        return !p.classList.contains("fixture");
+    });
+
+    test("classList.toggle",function(){
+        var p=resetFixture();
+        p.classList.toggle("active");
+        return p.classList.contains("active");
+    });
+
+    test("dataset read",function(){
+        return resetFixture().firstElementChild.dataset.name==="first";
+    });
+
+    test("dataset write",function(){
+        var p=resetFixture();
+        p.dataset.example="42";
+        return p.getAttribute("data-example")==="42";
+    });
+
+    group("DOM selectors");
+
+    var selectors=[
+        ["Tag","span",2],
+        ["Class",".child",2],
+        ["Universal","*",2],
+        ["Attribute presence","[data-name]",2],
+        ["Attribute equality",'[data-name="first"]',1],
+        ["Combined","span.child",2],
+        ["First child","span:first-child",1],
+        ["Last child","span:last-child",1],
+        ["Multiple selectors","span,b",2]
+    ];
+
+    for(var i=0;i<selectors.length;i++){
+        (function(s){
+            test(s[0],function(){
+                return resetFixture().querySelectorAll(s[1]).length===s[2];
+            });
+        })(selectors[i]);
+    }
+
+    test("Descendant selector",function(){
+        resetFixture();
+        return document.querySelectorAll("#fixture span").length===2;
+    });
+
+    test("Direct child selector",function(){
+        resetFixture();
+        return document.querySelectorAll("#fixture > span").length===2;
+    });
+
+    test("matches",function(){
+        return resetFixture().matches(".fixture");
+    });
+
+    test("closest",function(){
+        var p=resetFixture();
+        return p.firstElementChild.closest("#fixture")===p;
+    });
+
+    test("Element getElementsByTagName",function(){
+        return resetFixture().getElementsByTagName("span").length===2;
+    });
+
+    test("Element getElementsByClassName",function(){
+        return resetFixture().getElementsByClassName("child").length===2;
+    });
+
+    group("Form DOM");
+
+    test("input.value",function(){
+        var p=el("name");
+        var old=p.value;
+        p.value="Test value";
+        var ok=p.value==="Test value";
+        p.value=old;
+        return ok;
+    });
+
+    test("input.checked",function(){
+        var p=el("check");
+        var old=p.checked;
+        p.checked=true;
+        var ok=p.checked===true;
+        p.checked=old;
+        return ok;
+    });
+
+    test("input.disabled",function(){
+        var p=document.createElement("input");
+        p.disabled=true;
+        return p.disabled===true;
+    });
+
+    test("input.readOnly",function(){
+        var p=document.createElement("input");
+        p.readOnly=true;
+        return p.readOnly===true;
+    });
+
+    test("input.placeholder",function(){
+        return el("name").placeholder==="Enter text";
+    });
+
+    test("input.type",function(){
+        return el("name").type==="text";
+    });
+
+    test("input.name",function(){
+        return el("name").name==="name";
+    });
+
+    test("element.hidden",function(){
+        var p=document.createElement("div");
+        p.hidden=true;
+        return p.hidden===true;
+    });
+
+    probe("element.focus",function(){
+        return typeof el("name").focus==="function";
+    });
+
+    probe("element.blur",function(){
+        return typeof el("name").blur==="function";
+    });
+
+    probe("form.submit",function(){
+        return typeof el("test-form").submit==="function";
+    });
+
+    group("Events");
+
+    test("Event constructor",function(){
+        return new Event("test").type==="test";
+    });
+
+    test("MouseEvent constructor",function(){
+        return new MouseEvent("click").type==="click";
+    });
+
+    test("addEventListener / dispatchEvent",function(){
+        var p=resetFixture();
+        var hit=false;
+        p.addEventListener("custom",function(){hit=true;});
+        p.dispatchEvent(new Event("custom"));
+        return hit;
+    });
+
+    test("removeEventListener",function(){
+        var p=resetFixture();
+        var hit=false;
+        function fn(){hit=true;}
+        p.addEventListener("custom",fn);
+        p.removeEventListener("custom",fn);
+        p.dispatchEvent(new Event("custom"));
+        return !hit;
+    });
+
+    test("event.target",function(){
+        var p=resetFixture();
+        var ok=false;
+        p.addEventListener("custom",function(e){
+            ok=e.target===p;
+        });
+        p.dispatchEvent(new Event("custom"));
+        return ok;
+    });
+
+    test("event.currentTarget",function(){
+        var p=resetFixture();
+        var ok=false;
+        p.addEventListener("custom",function(e){
+            ok=e.currentTarget===p;
+        });
+        p.dispatchEvent(new Event("custom"));
+        return ok;
+    });
+
+    test("Event bubbling",function(){
+        var p=resetFixture();
+        var hit=false;
+        p.addEventListener("custom",function(){hit=true;});
+        p.firstElementChild.dispatchEvent(
+            new Event("custom",{bubbles:true})
+        );
+        return hit;
+    });
+
+    test("stopPropagation",function(){
+        var p=resetFixture();
+        var hit=false;
+        p.addEventListener("custom",function(){hit=true;});
+        p.firstElementChild.addEventListener("custom",function(e){
+            e.stopPropagation();
+        });
+        p.firstElementChild.dispatchEvent(
+            new Event("custom",{bubbles:true})
+        );
+        return !hit;
+    });
+
+    test("preventDefault",function(){
+        var e=new Event("custom",{cancelable:true});
+        e.preventDefault();
+        return e.defaultPrevented===true;
+    });
+
+    test("element.click",function(){
+        var p=resetFixture();
+        var hit=false;
+        p.addEventListener("click",function(){hit=true;});
+        p.click();
+        return hit;
+    });
+
+    resetFixture();
+    updateReport();
+}
+
+/* ====================================== */
+/* CSS PROPERTY API                       */
+/* ====================================== */
+
+function runCSS() {
+    group("CSS style API");
+
+    test("style.color",function(){
+        var e=document.createElement("div");
+        e.style.color="red";
+        return e.style.color==="red";
+    });
+
+    test("style.backgroundColor",function(){
+        var e=document.createElement("div");
+        e.style.backgroundColor="blue";
+        return e.style.backgroundColor==="blue";
+    });
+
+    test("style.setProperty",function(){
+        var e=document.createElement("div");
+        e.style.setProperty("width","100px");
+        return e.style.getPropertyValue("width")==="100px";
+    });
+
+    test("style.removeProperty",function(){
+        var e=document.createElement("div");
+        e.style.setProperty("color","red");
+        e.style.removeProperty("color");
+        return !e.style.getPropertyValue("color");
+    });
+
+    test("style.cssText",function(){
+        var e=document.createElement("div");
+        e.style.cssText="color:red;width:100px";
+        return e.style.getPropertyValue("width")==="100px";
+    });
+
+    group("CSS property storage");
+
+    lines.push(
+        "These tests check style storage, not visual rendering."
+    );
+
+    var properties=[
+        ["display","block"],
+        ["position","relative"],
+        ["top","10px"],
+        ["right","10px"],
+        ["bottom","10px"],
+        ["left","10px"],
+        ["float","left"],
+        ["clear","both"],
+        ["z-index","2"],
+        ["overflow","hidden"],
+        ["visibility","hidden"],
+        ["box-sizing","border-box"],
+        ["appearance","none"],
+
+        ["width","100px"],
+        ["height","100px"],
+        ["min-width","50px"],
+        ["min-height","50px"],
+        ["max-width","200px"],
+        ["max-height","200px"],
+
+        ["margin","10px"],
+        ["margin-top","10px"],
+        ["margin-right","10px"],
+        ["margin-bottom","10px"],
+        ["margin-left","10px"],
+
+        ["padding","10px"],
+        ["padding-top","10px"],
+        ["padding-right","10px"],
+        ["padding-bottom","10px"],
+        ["padding-left","10px"],
+
+        ["color","red"],
+        ["font","italic 16px Arial"],
+        ["font-family","Arial"],
+        ["font-size","20px"],
+        ["font-weight","bold"],
+        ["font-style","italic"],
+        ["font-variant","small-caps"],
+        ["line-height","2"],
+        ["text-align","center"],
+        ["text-indent","10px"],
+        ["text-transform","uppercase"],
+        ["vertical-align","middle"],
+        ["white-space","nowrap"],
+
+        ["text-decoration","underline"],
+        ["text-decoration-line","underline"],
+        ["text-decoration-color","red"],
+        ["text-decoration-style","dotted"],
+        ["text-decoration-thickness","2px"],
+        ["text-emphasis","filled dot"],
+        ["text-emphasis-style","filled dot"],
+        ["text-emphasis-color","red"],
+        ["text-emphasis-position","over"],
+
+        ["background","red"],
+        ["background-color","red"],
+        ["background-image","none"],
+        ["background-position","center"],
+        ["background-size","cover"],
+        ["background-repeat","no-repeat"],
+        ["background-attachment","fixed"],
+        ["background-origin","padding-box"],
+        ["background-clip","content-box"],
+
+        ["border","1px solid red"],
+        ["border-top","1px solid red"],
+        ["border-right","1px solid red"],
+        ["border-bottom","1px solid red"],
+        ["border-left","1px solid red"],
+
+        ["border-width","2px"],
+        ["border-style","solid"],
+        ["border-color","red"],
+
+        ["border-top-width","2px"],
+        ["border-right-width","2px"],
+        ["border-bottom-width","2px"],
+        ["border-left-width","2px"],
+
+        ["border-top-style","solid"],
+        ["border-right-style","solid"],
+        ["border-bottom-style","solid"],
+        ["border-left-style","solid"],
+
+        ["border-top-color","red"],
+        ["border-right-color","red"],
+        ["border-bottom-color","red"],
+        ["border-left-color","red"],
+
+        ["border-radius","10px"],
+        ["border-top-left-radius","10px"],
+        ["border-top-right-radius","10px"],
+        ["border-bottom-left-radius","10px"],
+        ["border-bottom-right-radius","10px"],
+
+        ["flex","1"],
+        ["flex-direction","column"],
+        ["flex-wrap","wrap"],
+        ["flex-flow","row wrap"],
+        ["flex-grow","1"],
+        ["flex-shrink","1"],
+        ["flex-basis","100px"],
+        ["justify-content","center"],
+        ["align-items","center"],
+        ["align-self","center"],
+        ["align-content","center"],
+        ["order","2"],
+
+        ["border-collapse","collapse"],
+        ["border-spacing","5px"],
+        ["caption-side","bottom"],
+
+        ["list-style","square"],
+        ["list-style-type","square"],
+        ["list-style-position","inside"],
+        ["list-style-image","none"],
+
+        ["content",'"Hello"'],
+        ["counter-increment","item"],
+        ["counter-reset","item"],
+        ["cursor","pointer"],
+        ["--test-variable","red"]
+    ];
+
+    for(var i=0;i<properties.length;i++){
+        (function(p){
+            test("Store "+p[0],function(){
+                var e=document.createElement("div");
+                e.style.setProperty(p[0],p[1]);
+                return !!e.style.getPropertyValue(p[0]);
+            });
+        })(properties[i]);
+    }
+
+    group("CSS measurement unit storage");
+
+    var units=[
+        "px","%","em","rem","ex","ch",
+        "vw","vh","vmin","vmax",
+        "pt","pc","cm","mm","in"
+    ];
+
+    for(var j=0;j<units.length;j++){
+        (function(unit){
+            test("Store "+unit,function(){
+                var e=document.createElement("div");
+                e.style.setProperty("width","10"+unit);
+                return e.style.getPropertyValue("width")==="10"+unit;
+            });
+        })(units[j]);
+    }
+
+    group("Computed CSS and layout APIs");
+
+    probe("getComputedStyle",function(){
+        return typeof getComputedStyle==="function" &&
+               !!getComputedStyle(el("fixture"));
+    });
+
+    probe("getBoundingClientRect",function(){
+        return typeof el("fixture").getBoundingClientRect==="function" &&
+               typeof el("fixture").getBoundingClientRect().width==="number";
+    });
+
+    probe("CSS.supports",function(){
+        return typeof CSS!=="undefined" &&
+               typeof CSS.supports==="function";
+    });
+
+    probe("matchMedia",function(){
+        return typeof matchMedia==="function" &&
+               typeof matchMedia("(min-width:1px)").matches==="boolean";
+    });
+
+    updateReport();
+}
+
+/* ====================================== */
+/* BROWSER API TESTS                      */
+/* ====================================== */
+
+function runBrowser() {
+    group("Window and navigation");
+
+    test("window",function(){
+        return typeof window==="object";
+    });
+
+    test("self",function(){
+        return self===window;
+    });
+
+    test("window.document",function(){
+        return window.document===document;
+    });
+
+    test("window.innerWidth",function(){
+        return typeof window.innerWidth==="number";
+    });
+
+    test("window.innerHeight",function(){
+        return typeof window.innerHeight==="number";
+    });
+
+    test("location.href",function(){
+        return typeof location.href==="string";
+    });
+
+    probe("location.assign",function(){
+        return typeof location.assign==="function";
+    });
+
+    probe("location.replace",function(){
+        return typeof location.replace==="function";
+    });
+
+    probe("location.reload",function(){
+        return typeof location.reload==="function";
+    });
+
+    probe("history.back",function(){
+        return typeof history.back==="function";
+    });
+
+    probe("history.forward",function(){
+        return typeof history.forward==="function";
+    });
+
+    test("navigator.userAgent",function(){
+        return typeof navigator.userAgent==="string";
+    });
+
+    test("navigator.language",function(){
+        return typeof navigator.language==="string";
+    });
+
+    test("console.log",function(){
+        console.log("LiteBrowser compatibility test");
+        return true;
+    });
+
+    probe("console.info",function(){
+        return typeof console.info==="function";
+    });
+
+    probe("console.warn",function(){
+        return typeof console.warn==="function";
+    });
+
+    probe("console.error",function(){
+        return typeof console.error==="function";
+    });
+
+    probe("alert",function(){
+        return typeof alert==="function";
+    });
+
+    probe("confirm",function(){
+        return typeof confirm==="function";
+    });
+
+    probe("prompt",function(){
+        return typeof prompt==="function";
+    });
+
+    group("Storage");
+
+    probe("localStorage round trip",function(){
+        var key="litebrowser-test";
+        localStorage.setItem(key,"42");
+        var ok=localStorage.getItem(key)==="42";
+        localStorage.removeItem(key);
+        return ok;
+    });
+
+    probe("sessionStorage round trip",function(){
+        var key="litebrowser-test";
+        sessionStorage.setItem(key,"42");
+        var ok=sessionStorage.getItem(key)==="42";
+        sessionStorage.removeItem(key);
+        return ok;
+    });
+
+    probe("IndexedDB",function(){
+        return typeof indexedDB!=="undefined" &&
+               typeof indexedDB.open==="function";
+    });
+
+    group("Networking");
+
+    probe("fetch function",function(){
+        return typeof fetch==="function";
+    });
+
+    probe("XMLHttpRequest",function(){
+        return typeof new XMLHttpRequest().open==="function";
+    });
+
+    probe("WebSocket",function(){
+        return typeof WebSocket==="function";
+    });
+
+    probe("EventSource",function(){
+        return typeof EventSource==="function";
+    });
+
+    group("URL and data");
+
+    probe("URL",function(){
+        return new URL("https://example.com/a").hostname==="example.com";
+    });
+
+    probe("URLSearchParams",function(){
+        return new URLSearchParams("a=42").get("a")==="42";
+    });
+
+    probe("TextEncoder",function(){
+        return new TextEncoder().encode("A")[0]===65;
+    });
+
+    probe("TextDecoder",function(){
+        return new TextDecoder().decode(new Uint8Array([65]))==="A";
+    });
+
+    probe("Blob",function(){
+        return new Blob(["abc"]).size===3;
+    });
+
+    probe("File",function(){
+        return new File(["abc"],"a.txt").name==="a.txt";
+    });
+
+    probe("FileReader",function(){
+        return typeof new FileReader().readAsText==="function";
+    });
+
+    probe("FormData",function(){
+        var f=new FormData();
+        f.append("a","42");
+        return f.get("a")==="42";
+    });
+
+    probe("DOMParser",function(){
+        return !!new DOMParser().parseFromString(
+            "<p>Hello</p>","text/html"
+        );
+    });
+
+    probe("structuredClone",function(){
+        var a={x:42};
+        var b=structuredClone(a);
+        return a!==b && b.x===42;
+    });
+
+    group("Graphics and multimedia");
+
+    probe("Canvas 2D drawing",function(){
+        var c=document.createElement("canvas");
+        c.width=10;
+        c.height=10;
+        var ctx=c.getContext("2d");
+        ctx.fillStyle="#ff0000";
+        ctx.fillRect(0,0,10,10);
+        var pixel=ctx.getImageData(0,0,1,1).data;
+        return pixel[0]===255 && pixel[1]===0;
+    });
+
+    probe("WebGL",function(){
+        return !!document.createElement("canvas").getContext("webgl");
+    });
+
+    probe("WebGL2",function(){
+        return !!document.createElement("canvas").getContext("webgl2");
+    });
+
+    probe("WebGPU",function(){
+        return !!navigator.gpu;
+    });
+
+    probe("SVG DOM",function(){
+        var s=document.createElementNS(
+            "http://www.w3.org/2000/svg","svg"
+        );
+        return s.namespaceURI==="http://www.w3.org/2000/svg";
+    });
+
+    probe("Audio element API",function(){
+        return typeof document.createElement("audio").play==="function";
+    });
+
+    probe("Video element API",function(){
+        return typeof document.createElement("video").play==="function";
+    });
+
+    probe("Web Audio API",function(){
+        return typeof AudioContext==="function";
+    });
+
+    probe("Speech synthesis",function(){
+        return typeof speechSynthesis!=="undefined";
+    });
+
+    group("Advanced browser APIs");
+
+    var names=[
+        "Worker",
+        "SharedWorker",
+        "ServiceWorker",
+        "MutationObserver",
+        "IntersectionObserver",
+        "ResizeObserver",
+        "PerformanceObserver",
+        "RTCPeerConnection",
+        "MediaRecorder",
+        "BroadcastChannel",
+        "MessageChannel",
+        "AbortController",
+        "ReadableStream",
+        "WritableStream",
+        "TransformStream",
+        "CompressionStream",
+        "DecompressionStream",
+        "Notification",
+        "CustomEvent",
+        "KeyboardEvent",
+        "PointerEvent",
+        "TouchEvent",
+        "DragEvent",
+        "HTMLCanvasElement",
+        "HTMLElement",
+        "HTMLInputElement",
+        "Node",
+        "Element",
+        "Document",
+        "DOMException",
+        "Headers",
+        "Request",
+        "Response",
+        "Image",
+        "Audio",
+        "Intl"
+    ];
+
+    for(var i=0;i<names.length;i++){
+        (function(name){
+            probe(name,function(){
+                return typeof globalThis[name]!=="undefined";
+            });
+        })(names[i]);
+    }
+
+    probe("Web Crypto",function(){
+        var a=new Uint8Array(16);
+        crypto.getRandomValues(a);
+        return a.length===16;
+    });
+
+    probe("Shadow DOM",function(){
+        var e=document.createElement("div");
+        return !!e.attachShadow({mode:"open"});
+    });
+
+    probe("Custom elements registry",function(){
+        return typeof customElements.define==="function";
+    });
+
+    probe("Performance.now",function(){
+        return typeof performance.now()==="number";
+    });
+
+    probe("Clipboard API",function(){
+        return !!navigator.clipboard;
+    });
+
+    probe("Geolocation API",function(){
+        return !!navigator.geolocation;
+    });
+
+    probe("Service worker registration API",function(){
+        return !!navigator.serviceWorker;
+    });
+
+    updateReport();
+}
+
+/* ====================================== */
+/* ASYNCHRONOUS TESTS                     */
+/* ====================================== */
+
+function asyncTest(name, start) {
+    var current=generation;
+    var finished=false;
+    var watchdog=null;
+
+    pending++;
+
+    function done(ok,detail) {
+        if(finished) return;
+        finished=true;
+
+        if(watchdog!==null){
+            try{clearTimeout(watchdog);}catch(e){}
+        }
+
+        if(current!==generation) return;
+
+        pending--;
+        record(ok?"PASS":"FAIL",name,detail);
+        updateReport();
+    }
+
+    try {
+        if(typeof setTimeout==="function"){
+            watchdog=setTimeout(function(){
+                done(false,"Timed out");
+            },5000);
+        }
+
+        start(done);
+
+    } catch(e) {
+        done(false,String(e));
+    }
+}
+
+function runAsync() {
+    group("Asynchronous execution");
+
+    asyncTest("setTimeout callback",function(done){
+        setTimeout(function(){done(true);},100);
+    });
+
+    asyncTest("clearTimeout cancellation",function(done){
+        var fired=false;
+        var id=setTimeout(function(){fired=true;},100);
+        clearTimeout(id);
+        setTimeout(function(){done(!fired);},250);
+    });
+
+    asyncTest("setInterval callback",function(done){
+        var n=0;
+        var id=setInterval(function(){
+            n++;
+            if(n===3){
+                clearInterval(id);
+                done(true);
+            }
+        },100);
+    });
+
+    asyncTest("Promise.resolve",function(done){
+        Promise.resolve(42).then(function(x){
+            done(x===42);
+        });
+    });
+
+    asyncTest("Promise.reject / catch",function(done){
+        Promise.reject("error").catch(function(x){
+            done(x==="error");
+        });
+    });
+
+    asyncTest("Promise.all",function(done){
+        Promise.all([Promise.resolve(1),Promise.resolve(2)])
+            .then(function(x){
+                done(x[0]===1 && x[1]===2);
+            });
+    });
+
+    asyncTest("Promise.race",function(done){
+        Promise.race([Promise.resolve(42)])
+            .then(function(x){done(x===42);});
+    });
+
+    asyncTest("Promise.allSettled",function(done){
+        Promise.allSettled([
+            Promise.resolve(1),
+            Promise.reject(2)
+        ]).then(function(x){
+            done(x[0].status==="fulfilled" &&
+                 x[1].status==="rejected");
+        });
+    });
+
+    asyncTest("Promise.any",function(done){
+        Promise.any([Promise.reject(1),Promise.resolve(42)])
+            .then(function(x){done(x===42);});
+    });
+
+    asyncTest("Promise.finally",function(done){
+        var fired=false;
+        Promise.resolve(42)
+            .finally(function(){fired=true;})
+            .then(function(x){done(fired && x===42);});
+    });
+
+    asyncTest("async / await",function(done){
+        var fn=new Function(
+            "return (async function(){" +
+            "return await Promise.resolve(42);" +
+            "})();"
+        );
+
+        fn().then(function(x){done(x===42);});
+    });
+
+    asyncTest("requestAnimationFrame",function(done){
+        requestAnimationFrame(function(t){
+            done(typeof t==="number");
+        });
+    });
+
+    asyncTest("queueMicrotask",function(done){
+        queueMicrotask(function(){done(true);});
+    });
+
+    updateReport();
+}
+
+/* ====================================== */
+/* INTERACTIVE FUNCTIONS                  */
+/* ====================================== */
+
+function increment(){
+    put("counter","Count: "+(++count));
+}
+
+function decrement(){
+    put("counter","Count: "+(--count));
+}
+
+function resetCount(){
+    count=0;
+    put("counter","Count: 0");
+}
+
+function changeText(){
+    put("target","DOM updated: Здравей, България!");
+}
+
+function changeHTML(){
+    el("target").innerHTML="<b>Bold</b> and <i>italic</i>";
+}
+
+function changeStyle(){
+    el("target").style.color="red";
+    el("target").style.fontSize="24px";
+    el("target").style.backgroundColor="#ffeeaa";
+}
+
+function changeClass(){
+    el("target").classList.toggle("tile");
+}
+
+function changeAttribute(){
+    el("target").setAttribute("title","Updated title");
+    put("eventResult",el("target").getAttribute("title"));
+}
+
+function toggleHidden(){
+    el("target").hidden=!el("target").hidden;
+}
+
+function appendNode(){
+    var p=document.createElement("p");
+    p.className="tile";
+    p.textContent="Appended node "+(++nodeCount);
+    el("nodes").appendChild(p);
+}
+
+function prependNode(){
+    var p=document.createElement("p");
+    p.className="tile";
+    p.textContent="Prepended node "+(++nodeCount);
+    el("nodes").prepend(p);
+}
+
+function removeNode(){
+    var p=el("nodes");
+    if(p.lastElementChild) p.lastElementChild.remove();
+}
+
+function clearNodes(){
+    el("nodes").replaceChildren();
+}
+
+function syntheticClick(){
+    el("listener").click();
+}
+
+function testConfirm(){
+    put("dialog-result","confirm: "+confirm("Confirm test"));
+}
+
+function testPrompt(){
+    try{
+        put("dialog-result","prompt: "+prompt("Enter text"));
+    }catch(e){
+        put("dialog-result",String(e));
+    }
+}
+
+function readInput(){
+    put("inputResult",
+        "Value: "+el("name").value+
+        " | Checked: "+el("check").checked
+    );
+}
+
+function writeInput(){
+    el("name").value="Здравей от JavaScript!";
+    readInput();
+}
+
+function focusInput(){
+    el("name").focus();
+}
+
+function blurInput(){
+    el("name").blur();
+}
+
+function toggleCheck(){
+    el("check").checked=!el("check").checked;
+    readInput();
+}
+
+function startTimeout(){
+    put("timer","Scheduled...");
+    setTimeout(function(){
+        put("timer","Timeout fired!");
+    },1000);
+}
+
+function startInterval(){
+    if(intervalId!==null) return;
+    ticks=0;
+    intervalId=setInterval(function(){
+        put("timer","Ticks: "+(++ticks));
+    },1000);
+}
+
+function stopInterval(){
+    if(intervalId!==null) clearInterval(intervalId);
+    intervalId=null;
+    put("timer","Interval stopped.");
+}
+
+function startAnimation(){
+    if(animationId!==null) return;
+
+    var width=20;
+
+    function frame(){
+        width+=2;
+        if(width>250) width=20;
+        el("animation-box").style.width=width+"px";
+        animationId=requestAnimationFrame(frame);
+    }
+
+    animationId=requestAnimationFrame(frame);
+}
+
+function stopAnimation(){
+    if(animationId!==null){
+        cancelAnimationFrame(animationId);
+    }
+    animationId=null;
+}
+
+function showEnvironment(){
+    var info=[];
+
+    try{info.push("User agent: "+navigator.userAgent);}catch(e){}
+    try{info.push("Language: "+navigator.language);}catch(e){}
+    try{info.push("URL: "+location.href);}catch(e){}
+    try{info.push("Width: "+window.innerWidth);}catch(e){}
+    try{info.push("Height: "+window.innerHeight);}catch(e){}
+    try{info.push("Title: "+document.title);}catch(e){}
+    try{info.push("Ready state: "+document.readyState);}catch(e){}
+    try{info.push("Date: "+new Date().toISOString());}catch(e){}
+
+    put("environment",info.join("\n"));
+}
+
+function testCanvas(){
+    try{
+        var c=el("canvas");
+        var ctx=c.getContext("2d");
+        ctx.fillStyle="blue";
+        ctx.fillRect(10,10,100,60);
+        ctx.fillStyle="red";
+        ctx.fillRect(60,30,100,60);
+        put("advanced-result","Canvas drawing executed.");
+    }catch(e){
+        put("advanced-result","Canvas unavailable: "+e);
+    }
+}
+
+function testStorage(){
+    try{
+        localStorage.setItem("test","Hello");
+        put("advanced-result",localStorage.getItem("test"));
+        localStorage.removeItem("test");
+    }catch(e){
+        put("advanced-result","Storage unavailable: "+e);
+    }
+}
+
+function testFetch(){
+    try{
+        put("advanced-result","Fetching current document...");
+
+        fetch(location.href)
+            .then(function(response){
+                return response.text();
+            })
+            .then(function(text){
+                put("advanced-result",
+                    "Received "+text.length+" characters");
+            })
+            .catch(function(e){
+                put("advanced-result","Fetch failed: "+e);
+            });
+    }catch(e){
+        put("advanced-result","Fetch unavailable: "+e);
+    }
+}
+
+function testSVG(){
+    try{
+        var s=document.createElementNS(
+            "http://www.w3.org/2000/svg","svg"
+        );
+
+        put("advanced-result","SVG DOM: "+s.namespaceURI);
+    }catch(e){
+        put("advanced-result","SVG unavailable: "+e);
+    }
+}
+
+/* ====================================== */
+/* RUN EVERYTHING                         */
+/* ====================================== */
+
+function runAll(){
+    clearResults();
+
+    var groups=[
+        runCore,
+        runDOM,
+        runCSS,
+        runBrowser,
+        runAsync
+    ];
+
+    for(var i=0;i<groups.length;i++){
+        try{
+            groups[i]();
+        }catch(e){
+            record("FAIL","Test group",String(e));
+        }
+    }
+
+    updateReport();
+}
+
+/* ====================================== */
+/* INITIALIZATION                         */
+/* ====================================== */
+
+try{
+    put("boot","JavaScript executed successfully.");
+    el("boot").className="pass";
+}catch(e){}
+
+try{
+    el("listener").addEventListener("click",function(){
+        put("eventResult","Event listener fired!");
+    });
+}catch(e){}
+
+try{
+    el("bubble-parent").addEventListener("click",function(){
+        put("bubble-result","Event reached parent.");
+    });
+}catch(e){}
+
+try{
+    el("name").addEventListener("input",function(){
+        put("inputEvent","Input event: "+el("name").value);
+    });
+}catch(e){}
+
+try{
+    el("name").addEventListener("focus",function(){
+        put("inputEvent","Focus event");
+    });
+}catch(e){}
+
+try{
+    el("name").addEventListener("blur",function(){
+        put("inputEvent","Blur event");
+    });
+}catch(e){}
+
+try{
+    el("check").addEventListener("change",function(){
+        put("inputEvent","Checkbox changed: "+el("check").checked);
+    });
+}catch(e){}
+
+try{
+    el("test-form").addEventListener("submit",function(e){
+        e.preventDefault();
+        put("inputResult","Submit event intercepted.");
+    });
+}catch(e){}
+
+try{
+    window.addEventListener("resize",function(){
+        showEnvironment();
+    });
+}catch(e){}
+
+try{
+    showEnvironment();
+}catch(e){}
+
+</script>
+
+</body>
+</html>
