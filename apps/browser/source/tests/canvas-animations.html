@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wave lab | LiteBrowser</title>
+<style>
+body { margin: 0; background: #101927; color: #eef4fa; font-family: Segoe UI, sans-serif }
+main { display: block; width: 720px; margin: 42px auto }
+h1 { margin: 4px 0 12px; font-size: 38px }
+p { color: #abbcd2; margin: 0 0 22px; font-size: 16px }
+.label { color: #62ebce; font-size: 13px; font-weight: bold; margin-bottom: 8px }
+canvas { display: block; background: #0a111f; border: 1px solid #273952; border-radius: 12px; margin-bottom: 26px }
+.track { width: 720px; padding: 14px 0; background: #1b2a40; border-radius: 10px; margin-bottom: 20px }
+#marker { margin-left: 18px; width: 24px; height: 24px; background: #fbb362; border-radius: 5px;
+ animation: glide 2.4s ease-in-out infinite alternate }
+@keyframes glide {
+ 0% { transform: translateX(0px) rotate(0deg); opacity: .4 }
+ 50% { transform: translateX(330px) rotate(180deg); opacity: 1 }
+ 100% { transform: translateX(660px) rotate(360deg); opacity: .4 }
+}
+button { background: #62ebce; color: #0a2029; border: 0; font-size: 15px; padding: 10px 20px; margin-right: 10px }
+button:hover { background: #a7f5de }
+#speed { background: #2b415b; color: white }
+</style>
+</head>
+<body>
+<main>
+<div class="label">LITEBROWSER / GRAPHICS</div>
+<h1>Wave lab</h1>
+<p>Canvas draws the waves. CSS keyframes move and rotate the amber square.</p>
+<canvas id="scope" width="718" height="250">Canvas 2D is required.</canvas>
+<div class="label">CSS ANIMATION</div>
+<div class="track"><div id="marker"></div></div>
+<button id="play">Pause</button><button id="speed">Double speed</button>
+</main>
+<script>
+const surface=document.getElementById('scope'),pen=surface.getContext('2d');
+const markerEl=document.getElementById('marker'),toggle=document.getElementById('play');
+const speedButton=document.getElementById('speed');
+let running=true,rate=1,phase=0,previous=0,handle=0;
+function paint(time){
+  if(previous)phase+=(time-previous)*rate*.002;
+  previous=time;
+  pen.clearRect(0,0,718,250);
+  pen.beginPath();
+  for(let x=39;x<710;x+=40){pen.moveTo(x,30);pen.lineTo(x,220)}
+  for(let y=45;y<230;y+=40){pen.moveTo(20,y);pen.lineTo(698,y)}
+  pen.lineWidth=1;pen.strokeStyle='#213249';pen.stroke();
+  for(let row=0;row<3;row++){
+    const color=['#62ebce','#75a9ff','#fbb362'][row];
+    pen.strokeStyle=color;pen.fillStyle=color;pen.lineWidth=2.5;
+    pen.beginPath();
+    const wave=x=>125+(66-row*14)*Math.sin(x*.018+phase*(row+1)*.7+row)*Math.cos(x*.004+phase*.4);
+    for(let x=20;x<=698;x+=3)pen.lineTo(x,wave(x));
+    pen.stroke();
+    pen.beginPath();pen.arc(359,wave(359),5,0,2*Math.PI);pen.fill();
+  }
+  pen.font='bold 12px Segoe UI';pen.fillStyle='#abbcd2';
+  pen.fillText('CANVAS 2D',20,21);
+  handle=requestAnimationFrame(paint);
+}
+toggle.onclick=()=>{
+  running=!running;
+  toggle.textContent=running?'Pause':'Resume';
+  markerEl.style.animationPlayState=running?'running':'paused';
+  if(running){previous=0;handle=requestAnimationFrame(paint)}
+  else cancelAnimationFrame(handle);
+};
+speedButton.onclick=()=>{
+  rate=rate===1?2:1;
+  speedButton.textContent=rate===1?'Double speed':'Normal speed';
+  markerEl.style.animationDuration=rate===1?'2.4s':'1.2s';
+};
+paint(0);
+</script>
+</body>
+</html>

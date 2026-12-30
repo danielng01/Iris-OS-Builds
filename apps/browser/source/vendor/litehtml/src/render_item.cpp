@@ -842,6 +842,19 @@ void litehtml::render_item::draw_children(uint_ptr hdc, pixel_t x, pixel_t y, co
     {
         if (el->is_visible())
         {
+            bool pushed = false;
+            if(doc->container()->has_effects())
+            {
+                position bounds = el->pos();
+                if(el->src_el()->css().get_position() != element_position_fixed)
+                {
+                    bounds.x += pos.x;
+                    bounds.y += pos.y;
+                }
+                bounds += el->get_paddings();
+                bounds += el->get_borders();
+                pushed = doc->container()->push_effect(el->src_el(),bounds);
+            }
             bool process = true;
             switch (flag)
             {
@@ -910,6 +923,7 @@ void litehtml::render_item::draw_children(uint_ptr hdc, pixel_t x, pixel_t y, co
                     }
                 }
             }
+            if(pushed)doc->container()->pop_effect();
         }
     }
 

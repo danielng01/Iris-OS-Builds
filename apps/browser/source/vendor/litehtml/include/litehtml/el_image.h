@@ -10,6 +10,7 @@ namespace litehtml
 
 	class el_image : public html_tag
 	{
+	protected:
 		string	m_src;
 	public:
 		el_image(const document::ptr& doc);

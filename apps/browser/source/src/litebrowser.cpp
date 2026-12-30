@@ -174,11 +174,31 @@ static int selfTest(CBrowserWnd& app,HANDLE job){
     SendMessageW(app.view.m_hWnd,WM_LBUTTONUP,0,point);
     app.tick();UpdateWindow(app.view.m_hWnd);
     if(app.markup.find(">1</span>")==Str::npos)return 14;
+    app.begin(L"about:blank");
+    app.load(R"HTML(<style>
+      @keyframes slide{from{transform:translateX(0px)}to{transform:translateX(40px)}}
+      canvas{animation:slide 1s linear -500ms both paused}
+      </style><canvas width="24" height="24" id="sample"></canvas>
+      <script>
+      const canvas=document.getElementById('sample'),ctx=canvas.getContext('2d');
+      ctx.fillStyle='#ff0000';ctx.fillRect(0,0,24,24);
+      ctx.clearRect(0,0,4,4);
+      if(ctx.getImageData(1,1,1,1).data[3]!==0)throw Error('clearRect');
+      ctx.beginPath();ctx.arc(12,12,6,0,Math.PI*2);ctx.fillStyle='blue';ctx.fill();
+      if(ctx.getImageData(12,12,1,1).data.join()!=='0,0,255,255')throw Error('arc');
+      if(ctx.getImageData(6,2,1,1).data.join()!=='255,0,0,255')throw Error('fillRect');
+      </script>)HTML");
+    app.draw();UpdateWindow(app.view.m_hWnd);
+    if(!app.js||!app.js->error.empty()||p.surfaces.size()!=1||!p.m_doc)return 16;
+    auto sample=p.m_doc->root()->select_one("#sample");
+    if(!sample||!p.effects.push(sample->get_attr("data-lb"),sample->get_placement()))return 17;
+    float shift=p.effects.current.e;p.effects.pop();
+    if(std::abs(shift-20.f)>.01f)return 17;
     PROCESS_MEMORY_COUNTERS_EX c{};c.cb=sizeof(c);
     if(!GetProcessMemoryInfo(GetCurrentProcess(),(PROCESS_MEMORY_COUNTERS*)&c,sizeof(c))||
        c.WorkingSetSize>100000000||c.PrivateUsage>100000000)return 15;
     auto out=GetStdHandle(STD_OUTPUT_HANDLE);DWORD written=0;
-    Str report="PASS: Win32 + GDI + CSS + JavaScript click; working set "+to_string(c.WorkingSetSize)+
+    Str report="PASS: Win32 + GDI + CSS + JavaScript click + canvas pixels + animation; working set "+to_string(c.WorkingSetSize)+
          " bytes, private commit "+to_string(c.PrivateUsage)+" bytes, peak working set "+to_string(c.PeakWorkingSetSize)+" bytes.\r\n";
     WriteFile(out,report.data(),(DWORD)report.size(),&written,nullptr);
     return 0;

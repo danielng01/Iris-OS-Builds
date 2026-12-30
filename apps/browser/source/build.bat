@@ -479,6 +479,8 @@ for %%F in ("%EXE%") do (
     >>"%REPORT%" echo EXE size: %%~zF bytes
 )
 
+pause
+
 echo.
 type "%REPORT%"
 echo.

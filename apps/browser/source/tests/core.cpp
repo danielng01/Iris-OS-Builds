@@ -16,7 +16,10 @@ float web_page::text_width(const char* s,DC){return string(s).size()*7.f;}
 void web_page::draw_text(DC,const char*,DC,Color,const Box&){}
 void web_page::draw_list_marker(DC,const lh::list_marker&){}
 void web_page::get_image_size(const char*,const char*,lh::size&){}
-void web_page::draw_image(DC,const Layer&,const Str&,const Str&){}
+static vector<pair<string,PaintTransform>> paintedImages;
+void web_page::draw_image(DC,const Layer&,const Str& url,const Str&){
+ paintedImages.emplace_back(url,effects.current);
+}
 void web_page::draw_solid_fill(DC,const Layer&,const Color&){}
 void web_page::draw_linear_gradient(DC,const Layer&,const Layer::linear_gradient&){}
 void web_page::draw_radial_gradient(DC,const Layer&,const Layer::radial_gradient&){}
@@ -26,6 +29,7 @@ void web_page::transform_text(Str&,lh::text_transform){}
 void web_page::set_clip(const Box&,const lh::border_radiuses&){}
 void web_page::del_clip(){}
 int main(){
+#include "motion.inc"
  web_history h;wstring s;
  h.url_opened(L"one");h.url_opened(L"two");assert(h.back(s)&&s==L"one");assert(h.forward(s)&&s==L"two");
  h.back(s);h.url_opened(L"three");assert(!h.canForward());

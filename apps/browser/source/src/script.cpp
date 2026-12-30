@@ -5,6 +5,10 @@
 #include <algorithm>
 #include <cctype>
 #include "dom.h"
+#include "canvas_js.h"
+#include "motion_js.h"
+#include <litehtml.h>
+#include <litehtml/css_parser.h>
 using namespace std;
 using Clock = chrono::steady_clock;
 namespace {
@@ -74,12 +78,21 @@ JSValue Script::bridge(JSContext* c,JSValueConst,int argc,JSValueConst* argv) {
         auto key=jsString(c,argv[0]),arg=jsString(c,argv[1]);
         if(arg.size()>2000000) return JS_ThrowRangeError(c,"Resource too large");
         auto before=Clock::now();
-        string result=key=="parse"?parse(arg):self->host(key,arg);
+        string result;
+        if(key=="now")result=to_string(chrono::duration<double,milli>(before-self->origin).count());
+        else if(key=="color"){
+            if(arg.size()<=128){
+                auto tokens=litehtml::normalize(arg,litehtml::f_componentize|litehtml::f_remove_whitespace);
+                litehtml::web_color color;
+                if(tokens.size()==1&&litehtml::parse_color(tokens.front(),color,nullptr))
+                    result=to_string((uint32_t(color.alpha)<<24)|(color.red<<16)|(color.green<<8)|color.blue);
+            }
+        }else result=key=="parse"?parse(arg):self->host(key,arg);
         if(key=="alert"||key=="confirm")self->deadline+=Clock::now()-before;
         return JS_NewStringLen(c,result.data(),result.size());
     } catch (const exception& e) {return JS_ThrowInternalError(c,"%s",e.what());}
 }
-Script::Script(Host h): host(move(h)) {
+Script::Script(Host h): host(std::move(h)) {
     rt=JS_NewRuntime();
     if(!rt) throw bad_alloc();
     JS_SetCanBlock(rt,false); JS_SetMemoryLimit(rt,16000000); JS_SetMaxStackSize(rt,512*1024);
@@ -90,7 +103,8 @@ Script::Script(Host h): host(move(h)) {
     JSValue g=JS_GetGlobalObject(ctx);
     JS_SetPropertyStr(ctx,g,"__host",JS_NewCFunction(ctx,bridge,"host",2));
     JS_FreeValue(ctx,g);
-    dispatch=JS_Eval(ctx,domCode,sizeof(domCode)-1,"lite-dom",JS_EVAL_TYPE_GLOBAL);
+    const string bindings=string(domCode)+canvasCode+motionCode+domTail;
+    dispatch=JS_Eval(ctx,bindings.c_str(),bindings.size(),"lite-dom",JS_EVAL_TYPE_GLOBAL);
     check(dispatch);
 }
 Script::~Script(){

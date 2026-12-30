@@ -1,6 +1,9 @@
 #pragma once
 #include <litehtml.h>
+#include "canvas.h"
+#include "effects.h"
 #include <functional>
+#include <string_view>
 #include <map>
 #include <set>
 #include <memory>
@@ -20,12 +23,22 @@ public:
     std::function<Str(Str,Str)> resolve;
     std::function<void(Str,bool)> request;
     std::map<Str,std::shared_ptr<void>> images;
+    struct Surface {std::shared_ptr<void> bitmap; int width=0,height=0;};
+    std::map<int,Surface> surfaces;
+    Str canvasCommand(const Str&);
+    PageEffects effects;
+    bool has_effects()const override{return !effects.empty();}
+    bool push_effect(const lh::element::ptr& e,const Box& box)override{
+        return effects.push(e->get_attr("data-lb"),box);
+    }
+    void pop_effect()override{effects.pop();}
     DC painting=0;
     int clips=0;
     lh::document::ptr m_doc;
     void layout(const Str& source){
         m_doc.reset(); imported.clear();base=original;m_caption.clear();clicked.clear();
         static const std::string css=std::string(lh::master_css)+R"CSS(
+          canvas{display:inline-block}
           button,span[data-field]{display:inline-block;background:#edf2f7;border:1px solid #becadb;
           padding:7px 12px;border-radius:6px;color:#172131;cursor:pointer}
           span[data-field]{min-width:110px;background:white;cursor:text}
@@ -54,7 +67,10 @@ public:
         else if(request)request(u,false);
     }
     void get_viewport(Box& b)const override {b=Box(0,0,(float)width,(float)height);}
-    lh::element::ptr create_element(const char*,const lh::string_map&,const lh::document::ptr&)override{return nullptr;}
+    lh::element::ptr create_element(const char* tag,const lh::string_map&,const lh::document::ptr& owner)override{
+        if(std::string_view(tag)=="canvas")return std::make_shared<CanvasElement>(owner);
+        return nullptr;
+    }
     void get_media_features(lh::media_features& m) const override{
         m.type=lh::media_type_screen;m.width=m.device_width=(float)width;m.height=m.device_height=(float)height;
         m.color=8;m.resolution=96;
@@ -67,6 +83,7 @@ public:
         return resolve&&src?resolve(from&&*from?from:base,src):"";
     }
     void load_image(const char* s,const char* b,bool)override{
+        if(s&&std::string_view(s).substr(0,10)=="lb-canvas:")return;
         auto u=imageURL(s,b);if(!u.empty()&&!images.count(u)&&request)request(u,true);
     }
     DC create_font(const lh::font_description&,const lh::document*,lh::font_metrics*)override;

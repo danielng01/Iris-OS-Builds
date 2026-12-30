@@ -68,7 +68,7 @@ public:
         ++*generation;queue.clear();scheduled.clear();js.reset();ready=waiting=needsLayout=false;
         scriptCount=alerts=0;imageBytes=styleBytes=0;
         markup.clear();notice.clear();view.m_left=view.m_top=0;
-        auto& p=view.page;p.m_doc.reset();p.images.clear();p.styles.clear();p.m_caption.clear();p.clicked.clear();
+        auto& p=view.page;p.m_doc.reset();p.images.clear();p.surfaces.clear();p.effects={};p.styles.clear();p.m_caption.clear();p.clicked.clear();
         p.original=p.base=utf8(target);view.update_scroll();
         url=target;history.url_opened(url,replace);
         SetWindowTextW(bar,url.c_str());SetWindowTextW(wnd,L"LiteBrowser");SetFocus(view.m_hWnd);
@@ -97,6 +97,14 @@ public:
         }
     }
     Str host(const Str& op,const Str& v){
+        if(op=="effect"){
+            view.page.effects.update(v);InvalidateRect(view.m_hWnd,nullptr,FALSE);return {};
+        }
+        if(op=="canvas"){
+            auto result=view.page.canvasCommand(v);
+            if(result.empty())InvalidateRect(view.m_hWnd,nullptr,FALSE);
+            return result;
+        }
         if(op=="url")return utf8(url);
         if(op=="go")navigate(v);
         if(op=="back")historyStep=-1;
@@ -159,6 +167,7 @@ public:
         }else if(kind==Fetch&&js){
             js->send("response",res.request.id+" "+std::to_string(res.status)+" "+res.bytes);
         }else if(kind==Style&&res.status&&styleBytes+res.bytes.size()<=1400000){
+            if(js)js->send("sheet",key+"\n"+res.bytes);
             styleBytes+=res.bytes.size();view.page.styles[key]=std::move(res.bytes);needsLayout=true;
         }else if(kind==ImageFile&&res.status){
             auto img=decodeImage(res.bytes,imageBytes);if(img){view.page.images[key]=img;needsLayout=true;}
@@ -200,7 +209,7 @@ public:
             if(GetTickCount64()-lastStatus>=400)refreshStatus();
         } catch(...){
             ++*generation;queue.clear();js.reset();view.page.m_doc.reset();markup.clear();
-            view.page.images.clear();view.page.styles.clear();needsLayout=waiting=false;
+            view.page.images.clear();view.page.surfaces.clear();view.page.effects={};view.page.styles.clear();needsLayout=waiting=false;
             notice="Page stopped: resource limit";InvalidateRect(view.m_hWnd,nullptr,TRUE);
         }
         running=false;

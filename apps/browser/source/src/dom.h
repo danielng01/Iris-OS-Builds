@@ -73,7 +73,10 @@ function render(n,view=false){
  const input=view&&t==='input',tag=input?'span':t;
  if(input&&n.type==='hidden')return '';
  let html='<'+tag+(view?' data-lb="'+n.uid+'"':'');
+ const animated=view&&overrides.get(n);
+ if(animated)html+=' style="'+escape((n.getAttribute('style')||'')+';'+animated)+'"';
  for(const [a,v] of Object.entries(n.attrs)){
+   if(animated&&a==='style')continue;
    if(valid(a)&&(!view||a!=='data-lb'&&!a.startsWith('on')))html+=' '+a+'="'+escape(v)+'"';
  }
  if(input)html+=' data-field="yes"';
@@ -86,13 +89,13 @@ function render(n,view=false){
    if(n.type==='submit'&&!n.value)val='Submit';
    html+=escape(val)+(active===n?'|':'');
  }else if(t==='style'||t==='script')html+=n.textContent;
- else html+=n.childNodes.map(c=>render(c,view)).join('');
+ else if(!view||t!=='canvas')html+=n.childNodes.map(c=>render(c,view)).join('');
  return html+'</'+tag+'>';
 }
 function parse(html){return JSON.parse(host('parse',html))}
 function make(a){
  if(typeof a==='string')return new Node('',{},a);
- let n=new Node(a[0],a[1]);
+ let n=element(a[0],a[1]);
  for(const child of a[2]){let c=make(child);c.parentNode=n;n.childNodes.push(c)}
  return n;
 }
@@ -181,10 +184,12 @@ class Document extends Node{
  get location(){return win.location}
  get URL(){return win.location.href}
  getElementById(id){for(let n of nodes.values())if(n.id===String(id)&&this.contains(n))return n;return null}
- createElement(t){return new Node(String(t))}
+ createElement(t){return element(String(t))}
  createTextNode(s){return new Node('',{},String(s))}
  write(s){this.body.append(...(parse('<body>'+s)[2].find(a=>a[0]==='body')?.[2]||[]).map(make))}
 }
+)LITE";
+static constexpr char domTail[]=R"LITE(
 function submit(f){
  if(!f||!f.dispatchEvent(new Event('submit',{bubbles:true})))return;
  if(f.method.toLowerCase()==='post'){host('error','Only GET forms supported');return}
@@ -202,6 +207,7 @@ function click(n){
 }
 const loc={get href(){return host('url')},set href(u){host('go',u)},assign(u){host('go',u)},replace(u){host('go',u)},reload(){host('go',loc.href)},toString(){return loc.href}};
 Object.defineProperty(win,'location',{get:()=>loc,set:v=>loc.href=v});
+let frameTime=0;
 function timer(fn,ms,repeat,args){
  if(timers.size>=96||typeof fn!=='function')return 0;
  let id=++seq,delay=Math.max(16,Number(ms)||0);timers.set(id,{fn,due:Date.now()+delay,repeat,delay,args});return id
@@ -220,7 +226,7 @@ Object.assign(win,{window:win,self:win,Node,Element:Node,HTMLElement:Node,Event,
  console:Object.fromEntries(['log','info','warn','error'].map(k=>[k,(...a)=>host(k==='error'?'error':'log',a.join(' '))])),
  setTimeout:(f,d,...a)=>timer(f,d,false,a),setInterval:(f,d,...a)=>timer(f,d,true,a),
  clearTimeout:id=>timers.delete(id),clearInterval:id=>timers.delete(id),
- requestAnimationFrame:f=>timer(()=>f(Date.now()),16,false,[]),cancelAnimationFrame:id=>timers.delete(id)});
+ performance:{now:()=>Number(host("now"))},requestAnimationFrame:f=>timer(()=>f(frameTime),16,false,[]),cancelAnimationFrame:id=>timers.delete(id)});
 for(const k of ['addEventListener','removeEventListener','dispatchEvent'])win[k]=Target.prototype[k].bind(win);
 return (op,arg)=>{
  switch(op){
@@ -236,7 +242,19 @@ return (op,arg)=>{
    if(doc.body?.getAttribute('onload'))safe(()=>new Function(doc.body.getAttribute('onload')).call(doc.body));
    break;
  case 'resize':[win.innerWidth,win.innerHeight]=arg.split(' ').map(Number);win.dispatchEvent(new Event('resize'));break;
- case 'draw':if(dirty){let s='<!doctype html>'+render(doc.documentElement,true);dirty=false;return s}break;
+ case 'sheet':{
+   const i=arg.indexOf('\n');sheets.set(arg.slice(0,i),arg.slice(i+1));changed();break;
+ }
+ case 'draw':{
+   const events=updateMotion(arg===''?Number(host('now')):Number(arg));
+   let s='';
+   if(dirty||animatedLayout){
+     s='<!doctype html>'+render(doc.documentElement,true);
+     dirty=animatedLayout=false
+   }
+   for(const event of events)event();
+   return s
+ }
  case 'click':click(nodes.get(Number(arg)));break;
  case 'paste':
    if(active?.localName==='input'&&!active.readOnly&&!active.disabled){
@@ -251,7 +269,7 @@ return (op,arg)=>{
    active.dispatchEvent(new Event('input',{bubbles:true}));break;
  }
  case 'tick':{
-   let time=Date.now();for(let [id,t] of [...timers])if(timers.has(id)&&t.due<=time){
+   frameTime=Number(host("now"));let time=Date.now();for(let [id,t] of [...timers])if(timers.has(id)&&t.due<=time){
      if(t.repeat)t.due=time+t.delay;else timers.delete(id);
      safe(()=>t.fn(...t.args))
    }break;

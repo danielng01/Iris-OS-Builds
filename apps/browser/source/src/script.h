@@ -8,7 +8,7 @@ class Script final {
     JSRuntime* rt = nullptr;
     JSContext* ctx = nullptr;
     JSValue dispatch = JS_UNDEFINED;
-    std::chrono::steady_clock::time_point deadline;
+    std::chrono::steady_clock::time_point deadline, origin=std::chrono::steady_clock::now();
     static int interrupt(JSContext*, void*);
     static JSValue bridge(JSContext*, JSValueConst, int, JSValueConst*);
     void check(JSValue);

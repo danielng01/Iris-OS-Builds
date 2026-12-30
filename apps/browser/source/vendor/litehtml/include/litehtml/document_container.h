@@ -33,6 +33,10 @@ namespace litehtml
 	class document_container
 	{
 	public:
+        // Optional per-element paint effects, paired around each drawing pass.
+        virtual bool has_effects() const { return false; }
+        virtual bool push_effect(const element::ptr&,const position&) { return false; }
+        virtual void pop_effect() {}
 		virtual litehtml::uint_ptr	create_font(const font_description& descr, const document* doc, litehtml::font_metrics* fm) = 0;
 		virtual void				delete_font(litehtml::uint_ptr hFont) = 0;
 		virtual pixel_t				text_width(const char* text, litehtml::uint_ptr hFont) = 0;
